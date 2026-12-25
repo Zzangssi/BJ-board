@@ -999,6 +999,58 @@ html, body {
       .footer-note { font-size: 11px; }
     }
 
+
+    /* ===== 상단 알약 버튼(날짜 · 몬스터볼) + 출석 달력 · 몬스터볼 스티커판 모달 ===== */
+    .pill-btn { color: var(--text); -webkit-appearance: none; appearance: none; }
+    .pill-btn:active { transform: translateY(1px); filter: brightness(1.12); }
+    .pill .ball-ico, .brand-title .ball-ico { vertical-align: -0.14em; }
+    .modal-card { position: relative; }
+    .modal-x { position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 2px solid var(--border); border-bottom-width: 4px; background: var(--surface-soft); color: var(--text); font-family: 'Jua', sans-serif; font-size: 17px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .modal-x:active { transform: translateY(1px); }
+
+    /* 출석 달력 모달 */
+    .cal-card { max-width: 400px; }
+    .cal-head { display: flex; align-items: center; justify-content: space-between; padding-right: 42px; }
+    .cal-head > * + * { margin-left: 6px; }
+    .cal-title { flex: 1; text-align: center; font-family: 'Jua', sans-serif; font-size: 19px; color: var(--text); }
+    .cal-nav { min-height: 44px; min-width: 44px; padding: 4px 10px; border-radius: 12px; border: 2px solid var(--border); border-bottom-width: 4px; background: var(--surface-soft); color: var(--text); font-family: 'Jua', sans-serif; font-size: 14px; cursor: pointer; }
+    .cal-nav:active { transform: translateY(1px); }
+    .cal-dow { display: grid; grid-template-columns: repeat(7, 1fr); grid-gap: 4px; gap: 4px; margin-top: 10px; font-family: 'Jua', sans-serif; font-size: 12px; color: var(--text-muted); text-align: center; }
+    .cal-dow .sun { color: #FCA5A5; }
+    .cal-dow .sat { color: #93C5FD; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); grid-gap: 4px; gap: 4px; margin-top: 4px; }
+    .cal-cell { position: relative; min-height: 40px; border-radius: 10px; background: var(--surface-soft); border: 2px solid transparent; display: flex; align-items: center; justify-content: center; font-family: 'Jua', sans-serif; font-size: 14px; color: var(--text); }
+    .cal-cell.blank { background: transparent; }
+    .cal-cell.today { border-color: var(--yellow); color: var(--yellow); box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.22); }
+    .cal-stamp { position: absolute; right: 1px; bottom: 1px; font-size: 12px; line-height: 1; display: inline-flex; }
+    .cal-legend { display: flex; align-items: center; justify-content: center; margin-top: 8px; font-family: 'Jua', sans-serif; font-size: 12px; color: var(--text-muted); }
+    .cal-legend > * + * { margin-left: 5px; }
+    .cal-legend .ball-ico { font-size: 14px; vertical-align: middle; }
+    .cal-close-row { margin-top: 12px; }
+
+    /* 30칸 몬스터볼 스티커판 모달 */
+    .sticker-card { max-width: 400px; }
+    .sticker-title { font-family: 'Jua', sans-serif; font-size: 19px; line-height: 1.25; color: var(--text); padding: 0 36px; }
+    .sticker-title .ball-ico { vertical-align: -0.12em; }
+    .sticker-sub { font-family: 'Jua', sans-serif; font-size: 13px; color: #FCD34D; margin-top: 4px; }
+    .sticker-grid { display: grid; grid-template-columns: repeat(5, 1fr); grid-gap: 7px; gap: 7px; margin: 12px 0; }
+    .sticker-slot { position: relative; display: block; padding: 0; border-radius: 14px; border: 2px dashed var(--border); background: rgba(44, 42, 51, 0.55); }
+    .sticker-slot::before { content: ""; display: block; padding-top: 100%; }
+    .sticker-slot > .sticker-inner { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; font-family: 'Jua', sans-serif; font-size: 14px; color: var(--text-muted); }
+    .sticker-slot.filled { border: 2px solid #F87171; background: rgba(239, 68, 68, 0.18); box-shadow: 0 0 10px rgba(239, 68, 68, 0.45), inset 0 0 8px rgba(250, 204, 21, 0.18); }
+    .sticker-slot.filled > .sticker-inner { font-size: 30px; }
+    .sticker-slot.gift-slot > .sticker-inner { font-size: 22px; }
+    .sticker-actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; }
+    .sticker-actions > * + * { margin-left: 8px; margin-top: 6px; }
+
+    @media (min-width: 600px) {
+      .cal-card { max-width: 440px; }
+      .cal-cell { min-height: 46px; font-size: 16px; }
+      .cal-stamp { font-size: 14px; }
+      .sticker-card { max-width: 450px; }
+      .sticker-grid { grid-template-columns: repeat(6, 1fr); }
+      .sticker-slot.filled > .sticker-inner { font-size: 32px; }
+    }
 </style>
 </head>
 <body>
@@ -1012,14 +1064,11 @@ html, body {
           <circle cx="50" cy="50" r="15" fill="#FFFFFF" stroke="#221D17" stroke-width="6"/>
           <circle cx="50" cy="50" r="6" fill="#FACC15"/>
         </svg>
-        <div>
-          <h1 class="brand-title">BJ의 보드판</h1>
-          <div class="brand-sub">오늘 공부+학습지 완료 → 🔴 +1 (30개 = 🎁)</div>
-        </div>
+        <h1 class="brand-title">BJ의 보드판</h1>
       </div>
       <div class="reward-pills">
-        <div class="pill" id="todayDatePill">📅 12월 21일 (월)</div>
-        <div class="pill" title="모은 몬스터볼">🔴 <span id="ballCount">0</span>/30</div>
+        <button class="pill pill-btn" id="todayDatePill" type="button" title="출석 달력 보기">📅 12월 21일 (월)</button>
+        <button class="pill pill-btn" id="ballPillBtn" type="button" title="몬스터볼 스티커판 보기"><svg class="ball-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1em" height="1em" aria-hidden="true" style="vertical-align:middle;"><circle cx="50" cy="50" r="45" fill="#FFFFFF" stroke="#221D17" stroke-width="7"/><path d="M5,50 A45,45 0 0,1 95,50 Z" fill="#EF4444" stroke="#221D17" stroke-width="7"/><line x1="5" y1="50" x2="95" y2="50" stroke="#221D17" stroke-width="8"/><circle cx="50" cy="50" r="15" fill="#FFFFFF" stroke="#221D17" stroke-width="7"/><circle cx="50" cy="50" r="6.5" fill="#FACC15"/></svg> <span id="ballCount">0</span>/30</button>
         <button class="pill pill-gift" id="openGiftBtn" type="button">🎁 교환권 <span id="giftCount">0</span></button>
       </div>
     </header>
@@ -1119,7 +1168,7 @@ html, body {
           <span class="mission-hero-count" id="hangulMissionText">0 / 10</span>
         </div>
         <div class="mission-gauge"><div class="mission-gauge-fill" id="hangulGauge"></div></div>
-        <div class="mission-hero-sub">10문제를 다 하면 몬스터볼 +1 🔴</div>
+        <div class="mission-hero-sub">10문제를 다 하면 몬스터볼 +1 <svg class="ball-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1em" height="1em" aria-hidden="true" style="vertical-align:middle;"><circle cx="50" cy="50" r="45" fill="#FFFFFF" stroke="#221D17" stroke-width="7"/><path d="M5,50 A45,45 0 0,1 95,50 Z" fill="#EF4444" stroke="#221D17" stroke-width="7"/><line x1="5" y1="50" x2="95" y2="50" stroke="#221D17" stroke-width="8"/><circle cx="50" cy="50" r="15" fill="#FFFFFF" stroke="#221D17" stroke-width="7"/><circle cx="50" cy="50" r="6.5" fill="#FACC15"/></svg></div>
       </div>
       <!-- 구몬한글 흐름: 1단계 받침 없는 글자 → 2단계 받침 없는 낱말 → 3단계 받침 있는 글자 -->
       <div class="hangul-levels" id="hangulLevels">
@@ -1261,7 +1310,7 @@ html, body {
           <span class="mission-hero-count" id="englishMissionText">0 / 10</span>
         </div>
         <div class="mission-gauge"><div class="mission-gauge-fill" id="englishGauge"></div></div>
-        <div class="mission-hero-sub">10문제를 다 하면 몬스터볼 +1 🔴</div>
+        <div class="mission-hero-sub">10문제를 다 하면 몬스터볼 +1 <svg class="ball-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1em" height="1em" aria-hidden="true" style="vertical-align:middle;"><circle cx="50" cy="50" r="45" fill="#FFFFFF" stroke="#221D17" stroke-width="7"/><path d="M5,50 A45,45 0 0,1 95,50 Z" fill="#EF4444" stroke="#221D17" stroke-width="7"/><line x1="5" y1="50" x2="95" y2="50" stroke="#221D17" stroke-width="8"/><circle cx="50" cy="50" r="15" fill="#FFFFFF" stroke="#221D17" stroke-width="7"/><circle cx="50" cy="50" r="6.5" fill="#FACC15"/></svg></div>
       </div>
       <!-- 슈퍼파닉스 순서: 1 알파벳 음가 A~Z → 2 단모음 CVC → 3 장모음·이중자음 -->
       <div class="hangul-levels eng-levels" id="engLevels">
@@ -1345,7 +1394,7 @@ html, body {
             <span class="hc-desc">카드 뒤집기 기억력</span>
           </button>
           <button class="home-card" data-game-pick="catch" type="button">
-            <span class="hc-emoji">🔴</span>
+            <span class="hc-emoji"><svg class="ball-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1em" height="1em" aria-hidden="true" style="vertical-align:middle;"><circle cx="50" cy="50" r="45" fill="#FFFFFF" stroke="#221D17" stroke-width="7"/><path d="M5,50 A45,45 0 0,1 95,50 Z" fill="#EF4444" stroke="#221D17" stroke-width="7"/><line x1="5" y1="50" x2="95" y2="50" stroke="#221D17" stroke-width="8"/><circle cx="50" cy="50" r="15" fill="#FFFFFF" stroke="#221D17" stroke-width="7"/><circle cx="50" cy="50" r="6.5" fill="#FACC15"/></svg></span>
             <span class="hc-title">포켓몬 잡기</span>
             <span class="hc-desc">30초 순발력 터치!</span>
           </button>
@@ -1414,7 +1463,7 @@ html, body {
         <button class="action-btn" data-game-back type="button" style="align-self:flex-start;">← 다른 게임 고르기</button>
         <div class="card">
           <div class="section-label">
-            <span>🔴 야생 포켓몬 잡기 (30초!)</span>
+            <span><svg class="ball-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1em" height="1em" aria-hidden="true" style="vertical-align:middle;"><circle cx="50" cy="50" r="45" fill="#FFFFFF" stroke="#221D17" stroke-width="7"/><path d="M5,50 A45,45 0 0,1 95,50 Z" fill="#EF4444" stroke="#221D17" stroke-width="7"/><line x1="5" y1="50" x2="95" y2="50" stroke="#221D17" stroke-width="8"/><circle cx="50" cy="50" r="15" fill="#FFFFFF" stroke="#221D17" stroke-width="7"/><circle cx="50" cy="50" r="6.5" fill="#FACC15"/></svg> 야생 포켓몬 잡기 (30초!)</span>
             <span id="catchBest">최고 0점</span>
           </div>
           <div style="display:flex; justify-content:space-around; font-family:'Jua',sans-serif; font-size:18px; margin-bottom:10px;">
@@ -1423,7 +1472,7 @@ html, body {
           </div>
           <div class="catch-grid" id="catchGrid"></div>
           <div style="text-align:center; margin-top:12px;">
-            <button class="action-btn primary" id="catchStartBtn" type="button">게임 시작! 🔴</button>
+            <button class="action-btn primary" id="catchStartBtn" type="button">게임 시작! <svg class="ball-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1em" height="1em" aria-hidden="true" style="vertical-align:middle;"><circle cx="50" cy="50" r="45" fill="#FFFFFF" stroke="#221D17" stroke-width="7"/><path d="M5,50 A45,45 0 0,1 95,50 Z" fill="#EF4444" stroke="#221D17" stroke-width="7"/><line x1="5" y1="50" x2="95" y2="50" stroke="#221D17" stroke-width="8"/><circle cx="50" cy="50" r="15" fill="#FFFFFF" stroke="#221D17" stroke-width="7"/><circle cx="50" cy="50" r="6.5" fill="#FACC15"/></svg></button>
           </div>
         </div>
       </div>
@@ -1446,6 +1495,40 @@ html, body {
     <footer class="app-footer">
       <button class="footer-refresh" id="refreshBtn" type="button">🔄 새로고침</button>
     </footer>
+  </div>
+
+  <!-- 상단 날짜 알약 → 출석 달력 모달 -->
+  <div class="modal-backdrop" id="calModal">
+    <div class="modal-card cal-card">
+      <button class="modal-x" id="calCloseX" type="button" aria-label="닫기">✕</button>
+      <div class="cal-head">
+        <button class="cal-nav" id="calPrevBtn" type="button" aria-label="이전 달">◀</button>
+        <div class="cal-title" id="calTitle">2026년 12월</div>
+        <button class="cal-nav" id="calNextBtn" type="button" aria-label="다음 달">다음 달 ▶</button>
+      </div>
+      <div class="cal-dow">
+        <span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-legend"><span><svg class="ball-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1em" height="1em" aria-hidden="true" style="vertical-align:middle;"><circle cx="50" cy="50" r="45" fill="#FFFFFF" stroke="#221D17" stroke-width="7"/><path d="M5,50 A45,45 0 0,1 95,50 Z" fill="#EF4444" stroke="#221D17" stroke-width="7"/><line x1="5" y1="50" x2="95" y2="50" stroke="#221D17" stroke-width="8"/><circle cx="50" cy="50" r="15" fill="#FFFFFF" stroke="#221D17" stroke-width="7"/><circle cx="50" cy="50" r="6.5" fill="#FACC15"/></svg></span><span>출석한 날</span></div>
+      <div class="cal-close-row">
+        <button class="action-btn primary" id="calCloseBtn" type="button" style="width:100%">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 상단 몬스터볼 알약 → 30칸 몬스터볼 스티커판 모달 -->
+  <div class="modal-backdrop" id="stickerModal">
+    <div class="modal-card sticker-card">
+      <button class="modal-x" id="stickerCloseX" type="button" aria-label="닫기">✕</button>
+      <div class="sticker-title" id="stickerTitle"><svg class="ball-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1em" height="1em" aria-hidden="true" style="vertical-align:middle;"><circle cx="50" cy="50" r="45" fill="#FFFFFF" stroke="#221D17" stroke-width="7"/><path d="M5,50 A45,45 0 0,1 95,50 Z" fill="#EF4444" stroke="#221D17" stroke-width="7"/><line x1="5" y1="50" x2="95" y2="50" stroke="#221D17" stroke-width="8"/><circle cx="50" cy="50" r="15" fill="#FFFFFF" stroke="#221D17" stroke-width="7"/><circle cx="50" cy="50" r="6.5" fill="#FACC15"/></svg> 몬스터볼 스티커판 (0 / 30)</div>
+      <div class="sticker-sub">30개 다 모으면 선물교환권 🎁 +1!</div>
+      <div class="sticker-grid" id="stickerGrid"></div>
+      <div class="sticker-actions">
+        <button class="action-btn primary" id="stickerGiftBtn" type="button">교환권 보기 🎁</button>
+        <button class="action-btn" id="stickerCloseBtn" type="button">닫기</button>
+      </div>
+    </div>
   </div>
 
   <!-- 오늘 미션 성공 모달 -->
@@ -1491,6 +1574,7 @@ html, body {
 
   <script>
     const HANGUL_BADGE_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="1em" height="1em" aria-hidden="true" style="vertical-align:middle;"><rect x="3" y="3" width="58" height="58" rx="16" fill="#FF7A3D"/><rect x="3" y="3" width="58" height="58" rx="16" fill="none" stroke="#D9571D" stroke-width="5"/><text x="32" y="45" text-anchor="middle" font-family="Jua, Apple SD Gothic Neo, Malgun Gothic, sans-serif" font-size="36" font-weight="700" fill="#FFFFFF">가</text></svg>';
+    const MONSTER_BALL_SVG = '<svg class="ball-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1em" height="1em" aria-hidden="true" style="vertical-align:middle;"><circle cx="50" cy="50" r="45" fill="#FFFFFF" stroke="#221D17" stroke-width="7"/><path d="M5,50 A45,45 0 0,1 95,50 Z" fill="#EF4444" stroke="#221D17" stroke-width="7"/><line x1="5" y1="50" x2="95" y2="50" stroke="#221D17" stroke-width="8"/><circle cx="50" cy="50" r="15" fill="#FFFFFF" stroke="#221D17" stroke-width="7"/><circle cx="50" cy="50" r="6.5" fill="#FACC15"/></svg>';
     // iOS 12 Safari(사생활 보호 모드 등)에서 localStorage 접근이 막혀도 앱이 멈추지 않도록 안전 래퍼 사용
     function lsGet(key) {
       try { return window.localStorage.getItem(key); } catch (e) { return null; }
@@ -1602,7 +1686,7 @@ html, body {
         if (checked) weekDone += 1;
         const div = document.createElement('div');
         div.className = 'attend-day' + (item.key === todayKey ? ' today' : '');
-        div.innerHTML = `<span>${item.label}</span><span style="font-size:15px;">${checked ? '🔴' : '⚪'}</span>`;
+        div.innerHTML = `<span>${item.label}</span><span style="font-size:15px;">${checked ? '<svg class="ball-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1em" height="1em" aria-hidden="true" style="vertical-align:middle;"><circle cx="50" cy="50" r="45" fill="#FFFFFF" stroke="#221D17" stroke-width="7"/><path d="M5,50 A45,45 0 0,1 95,50 Z" fill="#EF4444" stroke="#221D17" stroke-width="7"/><line x1="5" y1="50" x2="95" y2="50" stroke="#221D17" stroke-width="8"/><circle cx="50" cy="50" r="15" fill="#FFFFFF" stroke="#221D17" stroke-width="7"/><circle cx="50" cy="50" r="6.5" fill="#FACC15"/></svg>' : '⚪'}</span>`;
         wrap.appendChild(div);
       });
       document.getElementById('attendStreak').textContent = `이번 주 ${weekDone}일`;
@@ -1694,7 +1778,7 @@ html, body {
       document.getElementById('sheetMissionBar').classList.toggle('done', sDone);
       document.getElementById('gcSheet').classList.toggle('done', sDone);
 
-      document.getElementById('dailyBallStatus').textContent = data.ballGiven ? '오늘 몬스터볼 획득 완료! 🔴' : '4개 완료 시 +1 🔴';
+      document.getElementById('dailyBallStatus').innerHTML = data.ballGiven ? ('오늘 몬스터볼 획득 완료! ' + MONSTER_BALL_SVG) : ('4개 완료 시 +1 ' + MONSTER_BALL_SVG);
       renderRewards();
     }
 
@@ -1715,7 +1799,7 @@ html, body {
           return;
         }
         renderMissions();
-        document.getElementById('missionModalTitle').textContent = '오늘 모든 공부 완료! 🔴 +1';
+        document.getElementById('missionModalTitle').innerHTML = '오늘 모든 공부 완료! ' + MONSTER_BALL_SVG + ' +1';
         document.getElementById('missionModalDesc').textContent = `와! 한글·수학·영어·학습지를 모두 끝내서 몬스터볼 1개를 얻었어요! (총 ${balls}개)`;
         document.getElementById('missionModal').classList.add('open');
         speakText('오늘 공부 모두 완료! 몬스터볼을 얻었어요!');
@@ -1868,7 +1952,7 @@ html, body {
       '거': ['🐢', '거북왕'], '니': ['👑', '니드킹'], '부': ['💧', '꼬부기'],
       '기': ['🐢', '꼬부기'], '카': ['⚡', '피카츄'], '츄': ['⚡', '피카츄'],
       '라': ['🦕', '라프라스'], '바': ['⛰️', '바위타입'], '사': ['🍬', '이상한사탕'],
-      '수': ['💧', '수퍼볼'], '포': ['🔴', '포켓몬']
+      '수': ['💧', '수퍼볼'], '포': ['<svg class="ball-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1em" height="1em" aria-hidden="true" style="vertical-align:middle;"><circle cx="50" cy="50" r="45" fill="#FFFFFF" stroke="#221D17" stroke-width="7"/><path d="M5,50 A45,45 0 0,1 95,50 Z" fill="#EF4444" stroke="#221D17" stroke-width="7"/><line x1="5" y1="50" x2="95" y2="50" stroke="#221D17" stroke-width="8"/><circle cx="50" cy="50" r="15" fill="#FFFFFF" stroke="#221D17" stroke-width="7"/><circle cx="50" cy="50" r="6.5" fill="#FACC15"/></svg>', '포켓몬']
     };
 
     // ==========================================================
@@ -2901,7 +2985,7 @@ html, body {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'mem-card' + (isUp ? ' flipped' : '') + (c.matched ? ' matched' : '');
-        btn.innerHTML = '<span class="tile-inner">' + (isUp ? POKE_SVG[c.key] : '🔴') + '</span>';
+        btn.innerHTML = '<span class="tile-inner">' + (isUp ? POKE_SVG[c.key] : '<svg class="ball-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1em" height="1em" aria-hidden="true" style="vertical-align:middle;"><circle cx="50" cy="50" r="45" fill="#FFFFFF" stroke="#221D17" stroke-width="7"/><path d="M5,50 A45,45 0 0,1 95,50 Z" fill="#EF4444" stroke="#221D17" stroke-width="7"/><line x1="5" y1="50" x2="95" y2="50" stroke="#221D17" stroke-width="8"/><circle cx="50" cy="50" r="15" fill="#FFFFFF" stroke="#221D17" stroke-width="7"/><circle cx="50" cy="50" r="6.5" fill="#FACC15"/></svg>') + '</span>';
         btn.addEventListener('click', () => {
           if (memLock || isUp) return;
           memFlipped.push(idx);
@@ -2969,7 +3053,7 @@ html, body {
         lsSet('bj_catch_best', String(catchBest));
         document.getElementById('catchBest').textContent = `최고 ${catchBest}점`;
       }
-      document.getElementById('catchStartBtn').textContent = `끝! (${catchScore}점) 다시 하기 🔴`;
+      document.getElementById('catchStartBtn').innerHTML = `끝! (${catchScore}점) 다시 하기 ${MONSTER_BALL_SVG}`;
     }
 
     document.getElementById('catchStartBtn').addEventListener('click', () => {
@@ -3773,6 +3857,81 @@ html, body {
 
     bjSyncOnLoad();
     // ===== FIREBASE_SYNC_END =====
+
+    // ===== 상단 날짜 알약 → 출석 달력 모달 =====
+    let calYear = 0, calMonth = 0;
+    function renderCal() {
+      document.getElementById('calTitle').textContent = calYear + '년 ' + (calMonth + 1) + '월';
+      const grid = document.getElementById('calGrid');
+      grid.innerHTML = '';
+      const firstDow = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const todayKey = getLocalDateKey();
+      for (let i = 0; i < firstDow; i++) {
+        const blank = document.createElement('div');
+        blank.className = 'cal-cell blank';
+        grid.appendChild(blank);
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = calYear + '-' + String(calMonth + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+        const cell = document.createElement('div');
+        cell.className = 'cal-cell' + (key === todayKey ? ' today' : '');
+        const stamp = attendDates.indexOf(key) !== -1 ? '<span class="cal-stamp">' + MONSTER_BALL_SVG + '</span>' : '';
+        cell.innerHTML = '<span>' + d + '</span>' + stamp;
+        grid.appendChild(cell);
+      }
+    }
+    function openCalModal() {
+      const now = new Date();
+      calYear = now.getFullYear();
+      calMonth = now.getMonth();
+      renderCal();
+      document.getElementById('calModal').classList.add('open');
+    }
+    document.getElementById('todayDatePill').addEventListener('click', openCalModal);
+    document.getElementById('calPrevBtn').addEventListener('click', function () {
+      if (calMonth === 0) { calMonth = 11; calYear -= 1; } else { calMonth -= 1; }
+      renderCal();
+    });
+    document.getElementById('calNextBtn').addEventListener('click', function () {
+      if (calMonth === 11) { calMonth = 0; calYear += 1; } else { calMonth += 1; }
+      renderCal();
+    });
+    document.getElementById('calCloseBtn').addEventListener('click', function () { document.getElementById('calModal').classList.remove('open'); });
+    document.getElementById('calCloseX').addEventListener('click', function () { document.getElementById('calModal').classList.remove('open'); });
+    document.getElementById('calModal').addEventListener('click', function (e) { if (e.target === this) { this.classList.remove('open'); } });
+
+    // ===== 상단 몬스터볼 알약 → 30칸 몬스터볼 스티커판 모달 =====
+    function ballsInSet() { return (balls % 30 === 0 && balls > 0) ? 30 : balls % 30; }
+    function renderStickerBoard() {
+      const n = ballsInSet();
+      document.getElementById('stickerTitle').innerHTML = MONSTER_BALL_SVG + ' 몬스터볼 스티커판 (' + n + ' / 30)';
+      const grid = document.getElementById('stickerGrid');
+      grid.innerHTML = '';
+      for (let i = 1; i <= 30; i++) {
+        const slot = document.createElement('div');
+        if (i <= n) {
+          slot.className = 'sticker-slot filled';
+          slot.innerHTML = '<span class="sticker-inner">' + MONSTER_BALL_SVG + '</span>';
+        } else {
+          slot.className = 'sticker-slot' + (i === 30 ? ' gift-slot' : '');
+          slot.innerHTML = '<span class="sticker-inner">' + (i === 30 ? '🎁' : i) + '</span>';
+        }
+        grid.appendChild(slot);
+      }
+    }
+    function openStickerModal() {
+      renderStickerBoard();
+      document.getElementById('stickerModal').classList.add('open');
+    }
+    document.getElementById('ballPillBtn').addEventListener('click', openStickerModal);
+    document.getElementById('stickerCloseBtn').addEventListener('click', function () { document.getElementById('stickerModal').classList.remove('open'); });
+    document.getElementById('stickerCloseX').addEventListener('click', function () { document.getElementById('stickerModal').classList.remove('open'); });
+    document.getElementById('stickerModal').addEventListener('click', function (e) { if (e.target === this) { this.classList.remove('open'); } });
+    document.getElementById('stickerGiftBtn').addEventListener('click', function () {
+      document.getElementById('stickerModal').classList.remove('open');
+      openGiftModal(false);
+    });
   </script>
 </body>
 </html>
