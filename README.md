@@ -35,6 +35,7 @@
 - Flex `gap` 대신 인접 형제 마진(`> * + *`), Grid는 `grid-gap`과 `gap` 병기
 - `inset` 대신 `top/right/bottom/left` 사용
 - `localStorage` 접근은 모두 try/catch 안전 래퍼 사용
+- `prefers-color-scheme` 미지원 → 다크 테마를 기본 스타일로 승격(항상 어두운 배경, `theme-color` #18171C, 상태 표시줄 `black`)
 
 ## 원본
 

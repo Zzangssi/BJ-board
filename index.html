@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="BJ의 보드판" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#FFF9EC" />
+  <meta name="theme-color" content="#18171C" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="apple-touch-icon.png" />
   <title>BJ의 보드판</title>
@@ -16,14 +16,14 @@
      * 하루 10문제(한글/수학/영어) + 학습지 체크 완료 시 몬스터볼 +1, 30개 모이면 선물교환권 발급.
      */
     :root {
-      --bg: #FFF9EC;
-      --bg-dot: #F2E3C2;
-      --surface: #FFFFFF;
-      --surface-soft: #FFFDF8;
-      --wood: #E9D5B0;
-      --wood-dark: #D0B287;
-      --text: #221D17;
-      --text-muted: #6E6254;
+      --bg: #18171C;
+      --bg-dot: #26242D;
+      --surface: #232229;
+      --surface-soft: #2C2A33;
+      --wood: #443E32;
+      --wood-dark: #695F4B;
+      --text: #F8FAFC;
+      --text-muted: #B4B7C5;
       --poke-red: #EF4444;
       --poke-red-dark: #B91C1C;
       --primary: #FF7A3D;
@@ -38,21 +38,8 @@
       --teal-shadow: #0F766E;
       --yellow: #FACC15;
       --yellow-shadow: #CA8A04;
-      --border: #EFE0C1;
-      --shadow: 0 6px 16px rgba(92, 67, 32, 0.08);}
-@media (prefers-color-scheme: dark) {
-:root {
-        --bg: #18171C;
-        --bg-dot: #26242D;
-        --surface: #232229;
-        --surface-soft: #2C2A33;
-        --wood: #443E32;
-        --wood-dark: #695F4B;
-        --text: #F8FAFC;
-        --text-muted: #B4B7C5;
-        --border: #3B3945;
-        --shadow: 0 6px 18px rgba(0, 0, 0, 0.35);}
-}
+      --border: #3B3945;
+      --shadow: 0 6px 18px rgba(0, 0, 0, 0.35);}
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; touch-action: manipulation;}
 html, body {
       margin: 0; padding: 0;
@@ -106,9 +93,7 @@ html, body {
       cursor: pointer;}
     .pill > * + * { margin-left: 5px; }
 .pill-gift { background: #FEF3C7; border-color: #F59E0B; color: #92400E;}
-@media (prefers-color-scheme: dark) {
 .pill-gift { background: #3B2B14; border-color: #B45309; color: #FCD34D;}
-}
 /* 상단 이동 탭 (6개: 3열 2줄 또는 가로 스크롤 대신 깔끔한 3x2 / 6열) */
     .subject-tabs {
       display: grid;
@@ -170,9 +155,7 @@ html, body {
       align-items: center;}
     .attend-day > * + * { margin-top: 2px; }
 .attend-day.today { border-color: var(--poke-red); background: #FEF2F2;}
-@media (prefers-color-scheme: dark) {
 .attend-day.today { background: #3B1D22;}
-}
 .attend-btn {
       min-height: 44px;
       width: 100%;
@@ -211,9 +194,7 @@ html, body {
       justify-content: center;}
     .sched-day-btn > * + * { margin-top: 2px; }
 .sched-day-btn.active { border-color: var(--blue); background: #EFF6FF; color: var(--blue);}
-@media (prefers-color-scheme: dark) {
 .sched-day-btn.active { background: #1E293B;}
-}
 /* 오늘 올클리어 게이지 */
     .daily-goal-card {
       background: var(--surface);
@@ -240,9 +221,7 @@ html, body {
       background: #ECFDF5;
       border-color: var(--green);
       color: #15803D;}
-@media (prefers-color-scheme: dark) {
 .goal-chip.done { background: #143322; color: #86EFAC;}
-}
 /* 홈 2열 카드 */
     .home-grid { display: grid; grid-template-columns: repeat(2, 1fr); grid-gap: 10px; gap: 10px;}
 .home-card {
@@ -285,7 +264,6 @@ html, body {
 .home-card[data-game-pick="memory"] { border-color: #FDE047; background: #FEFCE8;}
 .home-card[data-game-pick="catch"] { border-color: #FCA5A5; background: #FEF2F2;}
 .home-card[data-game-pick="puzzle"] { border-color: #C4B5FD; background: #F5F3FF;}
-@media (prefers-color-scheme: dark) {
 .home-card[data-subj="hangul"] { border-color: #7A4326; background: #30231B;}
 .home-card[data-subj="math"] { border-color: #27537A; background: #1D2834;}
 .home-card[data-subj="english"] { border-color: #533B82; background: #262033;}
@@ -295,7 +273,6 @@ html, body {
 .home-card[data-game-pick="memory"] { border-color: #786518; background: #2E2918;}
 .home-card[data-game-pick="catch"] { border-color: #7F2D2D; background: #331D20;}
 .home-card[data-game-pick="puzzle"] { border-color: #533B82; background: #262033;}
-}
 .dex-banner {
       background: linear-gradient(135deg, #EF4444, #F97316);
       color: #FFF;
@@ -324,9 +301,7 @@ html, body {
       font-size: 15px;}
     .mission-bar > * + * { margin-left: 10px; }
 .mission-bar.done { background: #ECFDF5; border-color: var(--green); color: #15803D;}
-@media (prefers-color-scheme: dark) {
 .mission-bar.done { background: #143322; color: #86EFAC;}
-}
 .sub-tabs { display: grid; grid-template-columns: repeat(3, 1fr); grid-gap: 8px; gap: 8px; min-width: 0;}
 .sub-tabs.cols-2 { grid-template-columns: repeat(2, 1fr);}
 .sub-btn {
@@ -379,9 +354,7 @@ html, body {
     .quiz-word-slots > * + * { margin-left: 8px; }
 .char-box { min-width: 58px; height: 64px; padding: 0 10px; border-radius: 18px; background: var(--surface-soft); border: 3px solid var(--wood-dark); display: flex; align-items: center; justify-content: center; font-family: 'Jua', sans-serif; font-size: 32px;}
 .char-box.blank { background: #FEF3C7; border-color: var(--poke-red); border-style: dashed; color: var(--poke-red);}
-@media (prefers-color-scheme: dark) {
 .char-box.blank { background: #3D2B1E;}
-}
 .quiz-options { display: grid; grid-template-columns: repeat(2, 1fr); grid-gap: 10px; gap: 10px; width: 100%; max-width: 420px;}
 .opt-btn { min-height: 64px; border-radius: 20px; border: 2px solid var(--border); border-bottom-width: 5px; background: var(--surface-soft); color: var(--text); font-family: 'Jua', sans-serif; font-size: 28px; cursor: pointer;}
 .opt-btn.correct { background: var(--green); border-color: var(--green-shadow); color: #FFF;}
@@ -412,9 +385,7 @@ html, body {
 .kumon-node { min-height: 76px; border-radius: 18px; border: 2px solid var(--border); border-bottom-width: 5px; background: var(--surface-soft); color: var(--text); padding: 10px; text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between;}
     .kumon-node > * + * { margin-top: 4px; }
 .kumon-node.active { border-color: var(--blue); background: #EFF6FF;}
-@media (prefers-color-scheme: dark) {
 .kumon-node.active { background: #1E293B;}
-}
 .kn-code { font-family: 'Jua', sans-serif; font-size: 13px; color: var(--blue); display: flex; justify-content: space-between; align-items: center;}
 .kn-title { font-family: 'Jua', sans-serif; font-size: 16px; line-height: 1.2;}
 .kn-sub { font-size: 12px; color: var(--text-muted);}
@@ -450,9 +421,7 @@ html, body {
 .sheet-item.done {
       background: #ECFDF5;
       border-color: var(--green);}
-@media (prefers-color-scheme: dark) {
 .sheet-item.done { background: #143322;}
-}
 .sheet-check {
       width: 34px; height: 34px; border-radius: 12px;
       border: 3px solid var(--wood-dark);
@@ -486,17 +455,13 @@ html, body {
 .mem-card svg, .catch-hole svg { width: 88%; height: 88%; max-width: 60px; max-height: 60px; display: block; pointer-events: none;}
 .mem-card.flipped, .mem-card.matched { background: var(--surface); border-color: var(--yellow-shadow);}
 .mem-card.matched { background: #ECFDF5; border-color: var(--green);}
-@media (prefers-color-scheme: dark) {
 .mem-card { background: #3B1D22;}
 .mem-card.matched { background: #143322;}
-}
 .catch-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-gap: 10px; gap: 10px; max-width: 320px; margin: 0 auto; width: 100%;}
 .catch-hole { min-width: 0; min-height: 0; overflow: hidden;
       border-radius: 20px; border: 3px solid #AEEAC8; background: #EFFBF4;
       font-size: 36px; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 8px;}
-@media (prefers-color-scheme: dark) {
 .catch-hole { border-color: #276B45; background: #1D2D24;}
-}
 .puzzle-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-gap: 8px; gap: 8px; max-width: 290px; margin: 0 auto; width: 100%;}
 .puzzle-tile { min-width: 0; min-height: 0; overflow: hidden;
       border-radius: 18px; border: 2px solid var(--blue-shadow); border-bottom-width: 5px;
@@ -551,6 +516,18 @@ html, body {
 .daily-goal-head { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .daily-goal-title { font-family: 'Jua', sans-serif; font-size: 16px; color: var(--text-muted); line-height: 1.3; }
 .daily-goal-status { font-family: 'Jua', sans-serif; font-size: 13px; color: var(--poke-red); margin-top: 2px; line-height: 1.3; }
+
+
+/* ===== 다크 테마 기본 적용 보완: 어두운 배경 위 글자·가이드 대비 ===== */
+.quiz-feedback { color: #F87171; }
+.daily-goal-status { color: #F87171; }
+.char-box.blank { color: #FCA5A5; }
+.kn-code, .math-op { color: #93C5FD; }
+.sched-day-btn.active { color: #93C5FD; }
+.eng-big-letter { color: #C4B5FD; }
+.trace-guide { color: rgba(255, 255, 255, 0.26); }
+.guide-lines { background-image: linear-gradient(to right, transparent 49.5%, rgba(255, 255, 255, 0.16) 49.5%, rgba(255, 255, 255, 0.16) 50.5%, transparent 50.5%), linear-gradient(to bottom, transparent 49.5%, rgba(255, 255, 255, 0.16) 49.5%, rgba(255, 255, 255, 0.16) 50.5%, transparent 50.5%); }
+
 </style>
 </head>
 <body>
@@ -947,7 +924,7 @@ html, body {
   <div class="modal-backdrop" id="missionModal">
     <div class="modal-card">
       <div style="font-size:54px; line-height:1;" id="missionModalEmoji">🎉</div>
-      <h2 style="font-family:'Jua',sans-serif; font-size:26px; margin:10px 0 6px; color:#15803D;" id="missionModalTitle">오늘 미션 성공!</h2>
+      <h2 style="font-family:'Jua',sans-serif; font-size:26px; margin:10px 0 6px; color:#86EFAC;" id="missionModalTitle">오늘 미션 성공!</h2>
       <p style="font-size:15px; color:var(--text-muted); margin:0 0 18px; line-height:1.5;" id="missionModalDesc">와! BJ 오늘 공부를 아주 멋지게 끝냈어요!</p>
       <div class="btn-row">
         <button class="action-btn" id="missionHomeBtn" type="button" style="flex:1;">🏠 홈으로</button>
@@ -974,7 +951,7 @@ html, body {
       <h2 style="font-family:'Jua',sans-serif; font-size:25px; margin:8px 0 6px;" id="giftModalTitle">선물교환권 보관함</h2>
       <p style="font-size:14px; color:var(--text-muted); margin:0 0 14px; line-height:1.5;" id="giftModalDesc">몬스터볼 30개를 모으면 선물교환권 1장이 생겨요!</p>
       <div style="background:var(--surface-soft); border:2px dashed #F59E0B; border-radius:18px; padding:14px; margin-bottom:14px;">
-        <div style="font-family:'Jua',sans-serif; font-size:22px; color:#B45309;">보유 교환권: <span id="giftModalCount">0</span>장</div>
+        <div style="font-family:'Jua',sans-serif; font-size:22px; color:#FCD34D;">보유 교환권: <span id="giftModalCount">0</span>장</div>
         <div style="font-size:13px; color:var(--text-muted); margin-top:4px;" id="giftNextHint">다음 교환권까지 몬스터볼 30개 남았어요!</div>
       </div>
       <div class="btn-row">
