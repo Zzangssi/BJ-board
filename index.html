@@ -2580,6 +2580,16 @@ html, body {
       // 패널 바깥(예: 다른 탭으로 이동)에서도 게임 루프를 멈출 수 있도록 전역에 등록
       window.__bjStopNeon = stopNeonGame;
       window.__bjStartNeon = startNeonGame;
+      // 동작 확인용 상태 읽기 (화면 표시나 저장에는 영향 없음)
+      window.__bjNeonState = function () {
+        if (!game) return { running: false, rafId: rafId, score: 0, lives: 3, shipX: 0, targetX: 0, bullets: 0, enemies: [], overlayHidden: overlay.classList.contains('hidden') };
+        return {
+          running: game.running, over: game.over, rafId: rafId, score: game.score, lives: game.lives,
+          shipX: game.shipX, targetX: game.targetX, bullets: game.bullets.length,
+          enemies: game.enemies.map(function (e) { return { x: e.x, y: e.y, r: e.r, kind: e.kind }; }),
+          overlayHidden: overlay.classList.contains('hidden')
+        };
+      };
 
       showOverlay('start');
       updateHud();
