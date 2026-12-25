@@ -546,7 +546,12 @@ html, body {
     .neon-launch-btn { margin-top: 16px; border-top: none; border-left: none; border-right: none; cursor: pointer; }
     .neon-hint { font-size: 13px; color: #94A3B8; }
 
-  </style>
+  
+/* 오늘의 몬스터볼 미션: 제목 가운데 정렬 (보조 문구는 아래 줄 가운데로) */
+.daily-goal-head { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.daily-goal-title { font-family: 'Jua', sans-serif; font-size: 16px; color: var(--text-muted); line-height: 1.3; }
+.daily-goal-status { font-family: 'Jua', sans-serif; font-size: 13px; color: var(--poke-red); margin-top: 2px; line-height: 1.3; }
+</style>
 </head>
 <body>
   <div class="app-shell">
@@ -603,7 +608,7 @@ html, body {
               <div style="font-size:12px; color:var(--text-muted);" id="schedSubLabel">오늘 할 일</div>
               <div style="font-family:'Jua',sans-serif; font-size:21px; margin-top:2px;" id="schedMainText">줄넘기</div>
             </div>
-            <div style="font-size:32px; line-height:1;" id="schedEmoji">🪢</div>
+            <div style="font-size:32px; line-height:1;" id="schedEmoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="1em" height="1em" aria-hidden="true" style="vertical-align:middle;"><path d="M17 20 C4 33 9 57 32 57 C55 57 60 33 47 20" fill="none" stroke="#FF8A3D" stroke-width="6.5" stroke-linecap="round"/><line x1="15" y1="19" x2="9" y2="7" stroke="#3B82F6" stroke-width="10" stroke-linecap="round"/><line x1="15" y1="19" x2="9" y2="7" stroke="#BFDBFE" stroke-width="3.5" stroke-linecap="round"/><line x1="49" y1="19" x2="55" y2="7" stroke="#3B82F6" stroke-width="10" stroke-linecap="round"/><line x1="49" y1="19" x2="55" y2="7" stroke="#BFDBFE" stroke-width="3.5" stroke-linecap="round"/><path d="M32 23 L34.97 30.03 L42 33 L34.97 35.97 L32 43 L29.03 35.97 L22 33 L29.03 30.03 Z" fill="#FBBF24"/><circle cx="14" cy="40" r="2.4" fill="#60A5FA"/><circle cx="50" cy="40" r="2.4" fill="#60A5FA"/></svg></div>
           </div>
           <div class="sched-week-row" id="schedWeekRow"></div>
         </div>
@@ -611,9 +616,9 @@ html, body {
 
       <!-- 오늘 몬스터볼 미션 현황 -->
       <div class="daily-goal-card">
-        <div class="section-label" style="margin-bottom:0;">
-          <span>🔴 오늘의 몬스터볼 미션 (4개 다 하면 +1 🔴!)</span>
-          <span id="dailyBallStatus" style="font-size:13px; color:var(--poke-red);">진행 중</span>
+        <div class="daily-goal-head">
+          <div class="daily-goal-title">📌 오늘의 몬스터볼 미션</div>
+          <div class="daily-goal-status" id="dailyBallStatus">진행 중</div>
         </div>
         <div class="goal-checks">
           <div class="goal-chip" id="gcHangul">🔤 한글 0/10</div>
@@ -996,11 +1001,11 @@ html, body {
       { id: 5, name: '이브이', emoji: '🦊', type: '노말' },
       { id: 6, name: '잠만보', emoji: '💤', type: '노말' },
       { id: 7, name: '푸린', emoji: '🎤', type: '페어리' },
-      { id: 8, name: '나옹', emoji: '🪙', type: '노말' },
+      { id: 8, name: '나옹', emoji: '💰', type: '노말' },
       { id: 9, name: '팬텀', emoji: '👻', type: '고스트' },
       { id: 10, name: '루카리오', emoji: '🥋', type: '격투' },
-      { id: 11, name: '개굴닌자', emoji: '🥷', type: '물' },
-      { id: 12, name: '뮤', emoji: '🩷', type: '에스퍼' }
+      { id: 11, name: '개굴닌자', emoji: '🐸', type: '물' },
+      { id: 12, name: '뮤', emoji: '💗', type: '에스퍼' }
     ];
 
     const SHEET_CATALOG = {
@@ -1058,8 +1063,8 @@ html, body {
     const MON_ORDER = [1, 2, 3, 4, 5, 6, 0];
     const BJ_SCHEDULE = {
       1: { title: '자유 놀이 · 쉬는 날', emoji: '🧸' },
-      2: { title: '줄넘기', emoji: '🪢' },
-      3: { title: '줄넘기', emoji: '🪢' },
+      2: { title: '줄넘기', emoji: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="1em" height="1em" aria-hidden="true" style="vertical-align:middle;"><path d="M17 20 C4 33 9 57 32 57 C55 57 60 33 47 20" fill="none" stroke="#FF8A3D" stroke-width="6.5" stroke-linecap="round"/><line x1="15" y1="19" x2="9" y2="7" stroke="#3B82F6" stroke-width="10" stroke-linecap="round"/><line x1="15" y1="19" x2="9" y2="7" stroke="#BFDBFE" stroke-width="3.5" stroke-linecap="round"/><line x1="49" y1="19" x2="55" y2="7" stroke="#3B82F6" stroke-width="10" stroke-linecap="round"/><line x1="49" y1="19" x2="55" y2="7" stroke="#BFDBFE" stroke-width="3.5" stroke-linecap="round"/><path d="M32 23 L34.97 30.03 L42 33 L34.97 35.97 L32 43 L29.03 35.97 L22 33 L29.03 30.03 Z" fill="#FBBF24"/><circle cx="14" cy="40" r="2.4" fill="#60A5FA"/><circle cx="50" cy="40" r="2.4" fill="#60A5FA"/></svg>' },
+      3: { title: '줄넘기', emoji: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="1em" height="1em" aria-hidden="true" style="vertical-align:middle;"><path d="M17 20 C4 33 9 57 32 57 C55 57 60 33 47 20" fill="none" stroke="#FF8A3D" stroke-width="6.5" stroke-linecap="round"/><line x1="15" y1="19" x2="9" y2="7" stroke="#3B82F6" stroke-width="10" stroke-linecap="round"/><line x1="15" y1="19" x2="9" y2="7" stroke="#BFDBFE" stroke-width="3.5" stroke-linecap="round"/><line x1="49" y1="19" x2="55" y2="7" stroke="#3B82F6" stroke-width="10" stroke-linecap="round"/><line x1="49" y1="19" x2="55" y2="7" stroke="#BFDBFE" stroke-width="3.5" stroke-linecap="round"/><path d="M32 23 L34.97 30.03 L42 33 L34.97 35.97 L32 43 L29.03 35.97 L22 33 L29.03 30.03 Z" fill="#FBBF24"/><circle cx="14" cy="40" r="2.4" fill="#60A5FA"/><circle cx="50" cy="40" r="2.4" fill="#60A5FA"/></svg>' },
       4: { title: '구몬', emoji: '📘' },
       5: { title: '자유 놀이 · 쉬는 날', emoji: '🎨' },
       6: { title: '헬로카봇 보는 날', emoji: '🤖' },
@@ -1119,7 +1124,7 @@ html, body {
       document.getElementById('schedDayLabel').textContent = selectedSchedDay === todayIdx ? '오늘' : `${DAY_NAMES[selectedSchedDay]}요일`;
       document.getElementById('schedSubLabel').textContent = selectedSchedDay === todayIdx ? `오늘 (${DAY_NAMES[todayIdx]}요일) 일정` : `${DAY_NAMES[selectedSchedDay]}요일 일정`;
       document.getElementById('schedMainText').textContent = info.title;
-      document.getElementById('schedEmoji').textContent = info.emoji;
+      document.getElementById('schedEmoji').innerHTML = info.emoji;
 
       const row = document.getElementById('schedWeekRow');
       row.innerHTML = '';
@@ -1349,13 +1354,13 @@ html, body {
     const JUNG_INDEX = { 'ㅏ':0,'ㅑ':2,'ㅓ':4,'ㅕ':6,'ㅗ':8,'ㅛ':12,'ㅜ':13,'ㅠ':17,'ㅡ':18,'ㅣ':20 };
     const POKE_SYLLABLES = {
       '피': ['⚡', '피카츄'], '파': ['🔥', '파이리'], '고': ['🦆', '고라파덕'],
-      '나': ['🪙', '나옹'], '이': ['🦊', '이브이'], '자': ['💤', '잠만보'],
+      '나': ['💰', '나옹'], '이': ['🦊', '이브이'], '자': ['💤', '잠만보'],
       '푸': ['🎤', '푸린'], '루': ['🥋', '루카리오'], '리': ['🐉', '리자몽'],
-      '뮤': ['🩷', '뮤'], '개': ['🥷', '개굴닌자'], '마': ['💙', '마자용'],
-      '아': ['✨', '아르세우스'], '야': ['🩷', '야돈'], '메': ['🟣', '메타몽'],
+      '뮤': ['💗', '뮤'], '개': ['🐸', '개굴닌자'], '마': ['💙', '마자용'],
+      '아': ['✨', '아르세우스'], '야': ['💗', '야돈'], '메': ['💜', '메타몽'],
       '거': ['🐢', '거북왕'], '니': ['👑', '니드킹'], '부': ['💧', '꼬부기'],
       '기': ['🐢', '꼬부기'], '카': ['⚡', '피카츄'], '츄': ['⚡', '피카츄'],
-      '라': ['🦕', '라프라스'], '바': ['🪨', '바위타입'], '사': ['🍬', '이상한사탕'],
+      '라': ['🦕', '라프라스'], '바': ['⛰️', '바위타입'], '사': ['🍬', '이상한사탕'],
       '수': ['💧', '수퍼볼'], '포': ['🔴', '포켓몬']
     };
 
@@ -1419,15 +1424,15 @@ html, body {
       { pic: '🌿', type: '풀', cls: 't-grass', word: ['이','상','해','씨'], blankIdx: 3, opts: ['씨','피','이','리'] },
       { pic: '🦊', type: '노말', cls: 't-normal', word: ['이','브','이'], blankIdx: 1, opts: ['브','드','그','즈'] },
       { pic: '💤', type: '노말', cls: 't-normal', word: ['잠','만','보'], blankIdx: 2, opts: ['보','모','노','소'] },
-      { pic: '🪙', type: '노말', cls: 't-normal', word: ['나','옹'], blankIdx: 0, opts: ['나','가','다','라'] },
+      { pic: '💰', type: '노말', cls: 't-normal', word: ['나','옹'], blankIdx: 0, opts: ['나','가','다','라'] },
       { pic: '🎤', type: '페어리', cls: 't-psychic', word: ['푸','린'], blankIdx: 0, opts: ['푸','부','주','수'] },
       { pic: '👻', type: '고스트', cls: 't-normal', word: ['팬','텀'], blankIdx: 1, opts: ['텀','덤','검','범'] },
       { pic: '🥋', type: '격투', cls: 't-fire', word: ['루','카','리','오'], blankIdx: 0, opts: ['루','두','무','수'] },
-      { pic: '🥷', type: '물', cls: 't-water', word: ['개','굴','닌','자'], blankIdx: 0, opts: ['개','게','내','대'] },
-      { pic: '🩷', type: '에스퍼', cls: 't-psychic', word: ['뮤'], blankIdx: 0, opts: ['뮤','규','뉴','뷰'] },
+      { pic: '🐸', type: '물', cls: 't-water', word: ['개','굴','닌','자'], blankIdx: 0, opts: ['개','게','내','대'] },
+      { pic: '💗', type: '에스퍼', cls: 't-psychic', word: ['뮤'], blankIdx: 0, opts: ['뮤','규','뉴','뷰'] },
       { pic: '🦆', type: '물', cls: 't-water', word: ['고','라','파','덕'], blankIdx: 0, opts: ['고','노','도','모'] },
       { pic: '🐉', type: '불꽃', cls: 't-fire', word: ['리','자','몽'], blankIdx: 2, opts: ['몽','공','동','봉'] },
-      { pic: '🟣', type: '노말', cls: 't-normal', word: ['메','타','몽'], blankIdx: 1, opts: ['타','카','파','하'] }
+      { pic: '💜', type: '노말', cls: 't-normal', word: ['메','타','몽'], blankIdx: 1, opts: ['타','카','파','하'] }
     ];
     let quizIdx = 0, quizLocked = false;
 
@@ -1733,8 +1738,8 @@ html, body {
       ['G','g','👻','Gengar','팬텀'], ['H','h','💧','Hydro','물 대포'],
       ['I','i','❄️','Ice','얼음 타입'], ['J','j','🎤','Jigglypuff','푸린'],
       ['K','k','🦀','Krabby','크랩'], ['L','l','🥋','Lucario','루카리오'],
-      ['M','m','🩷','Mew','뮤'], ['N','n','🦊','Ninetales','나인테일'],
-      ['O','o','🪨','Onix','롱스톤'], ['P','p','⚡','Pikachu','피카츄'],
+      ['M','m','💗','Mew','뮤'], ['N','n','🦊','Ninetales','나인테일'],
+      ['O','o','⛰️','Onix','롱스톤'], ['P','p','⚡','Pikachu','피카츄'],
       ['Q','q','🌊','Quagsire','누오'], ['R','r','⚡','Raichu','라이츄'],
       ['S','s','💧','Squirtle','꼬부기'], ['T','t','🐢','Togepi','토게피'],
       ['U','u','🌙','Umbreon','블래키'], ['V','v','🌿','Venusaur','이상해꽃'],
