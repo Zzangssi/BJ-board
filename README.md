@@ -3,7 +3,7 @@
 아이패드 미니(iOS 12.5 Safari)에서 피클 앱 없이 브라우저로 바로 여는 **BJ의 보드판** 독립 웹 버전입니다.
 파일은 `index.html` 하나(자체 완결형 HTML/CSS/JS)이고, 아이폰/아이패드 홈 화면에 추가하면 앱처럼 열립니다.
 
-- 주소: https://zzangssi.github.io/bj-board/
+- 주소: https://zzangssi.github.io/BJ-board/  (저장소 이름이 `BJ-board`라 경로의 대소문자를 구분합니다)
 - 홈 화면 추가: Safari에서 위 주소 열기 → 공유(⬆️) → **홈 화면에 추가**
 
 ## 들어 있는 것
