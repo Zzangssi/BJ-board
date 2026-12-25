@@ -1000,6 +1000,25 @@ html, body {
     }
 
 
+
+    /* ===== 퀴즈 2회 오답 자동 넘김 (한글 글자 합치기 · 낱말 퀴즈 · 수학 · 영어) ===== */
+    .opt-btn.reveal-correct, .eng-pic-opt.reveal-correct {
+      background: var(--green); border-color: var(--green-shadow); color: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(134, 239, 172, 0.85), 0 0 18px rgba(74, 222, 128, 0.6);
+      animation: revealPulse 0.55s ease 2;
+    }
+    .opt-btn.wrong-marked, .eng-pic-opt.wrong-marked { opacity: 0.6; animation: none; -webkit-text-fill-color: currentColor; }
+    .jamo-tile.wrong-marked { opacity: 0.5; background: #5B2A2E; border-color: #F87171; color: #FEE2E2; -webkit-text-fill-color: #FEE2E2; }
+    .opt-btn:disabled, .eng-pic-opt:disabled, .jamo-tile:disabled { cursor: default; }
+    @keyframes revealPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+    /* 글자 합치기: 2회 오답 공개 상태 (정답 글자를 채워 보여 주되 완성(초록)과 다른 색) */
+    .syl-group.revealed .mini-slot { background: rgba(251, 191, 36, 0.2); border-color: #FBBF24; color: #FDE68A; }
+    .result-syllable.revealed { background: #78350F; border-color: #FBBF24; color: #FDE68A; box-shadow: 0 5px 0 #451A03; }
+    /* 피드백 문구 색: 1회 남음(노랑) / 정답 공개(주황) */
+    .quiz-feedback.chance, .blocks-feedback.chance { color: #FDE68A; }
+    .quiz-feedback.reveal, .blocks-feedback.reveal { color: #FDBA74; }
+
+
     /* ===== 상단 알약 버튼(날짜 · 몬스터볼) + 출석 달력 · 몬스터볼 스티커판 모달 ===== */
     .pill-btn { color: var(--text); -webkit-appearance: none; appearance: none; }
     .pill-btn:active { transform: translateY(1px); filter: brightness(1.12); }
@@ -1955,6 +1974,20 @@ html, body {
       '수': ['💧', '수퍼볼'], '포': ['<svg class="ball-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1em" height="1em" aria-hidden="true" style="vertical-align:middle;"><circle cx="50" cy="50" r="45" fill="#FFFFFF" stroke="#221D17" stroke-width="7"/><path d="M5,50 A45,45 0 0,1 95,50 Z" fill="#EF4444" stroke="#221D17" stroke-width="7"/><line x1="5" y1="50" x2="95" y2="50" stroke="#221D17" stroke-width="8"/><circle cx="50" cy="50" r="15" fill="#FFFFFF" stroke="#221D17" stroke-width="7"/><circle cx="50" cy="50" r="6.5" fill="#FACC15"/></svg>', '포켓몬']
     };
 
+    // 받침 유무에 맞춰 '이에요/예요'를 고른다 (예: '나비'예요, '곰'이에요, 7이에요, 5예요)
+    function josaIeyo(word) {
+      const s = String(word);
+      const last = s.charAt(s.length - 1);
+      const code = last.charCodeAt(0);
+      if (code >= 0xAC00 && code <= 0xD7A3) {
+        return ((code - 0xAC00) % 28) !== 0 ? '이에요' : '예요';
+      }
+      if (last >= '0' && last <= '9') {
+        return (last === '0' || '13678'.indexOf(last) >= 0) ? '이에요' : '예요';
+      }
+      return '예요';
+    }
+
     // ==========================================================
     // 한글: 구몬한글 흐름 단계 (1단계 받침 없는 글자 → 2단계 받침 없는 낱말 → 3단계 받침 있는 글자)
     // ==========================================================
@@ -2058,6 +2091,8 @@ html, body {
     let blockIdx = 0, blockStep = 0, blockSolved = false, blockWrong = false;
     let blockCho = [], blockJung = [], blockJong = [];
     let blockStars = 0, blockCombo = 0;
+    // 2회 오답 자동 넘김: 문제당 오답 횟수 · 이번 단계에서 이미 틀린 자모 · 정답 공개 상태 · 자동 넘김 타이머
+    let blockWrongCount = 0, blockWrongMarks = {}, blockRevealed = false, blockAutoTimer = null;
     let blockDoneCount = parseInt(lsGet('bj_blocks_done') || '0', 10) || 0;
 
     function blockSyllables() {
@@ -2090,7 +2125,7 @@ html, body {
         const isDone = si < blockStep || blockSolved;
         const isActive = si === blockStep && !blockSolved;
         const cc = blockCho[si], vv = blockJung[si], ff = blockJong[si];
-        html += '<div class="syl-group' + (isActive ? ' active' : '') + (isDone ? ' filled' : '') + '">';
+        html += '<div class="syl-group' + (isActive ? ' active' : '') + (isDone ? ' filled' : '') + (blockRevealed ? ' revealed' : '') + '">';
         html += '<div class="mini-slot slot-c' + (cc ? '' : ' empty') + '">' + (cc || '?') + '</div>';
         html += '<span class="op-sign">+</span>';
         html += '<div class="mini-slot slot-v' + (vv ? '' : ' empty') + '">' + (vv || '?') + '</div>';
@@ -2102,17 +2137,22 @@ html, body {
         if (si < syls.length - 1) { html += '<span class="op-sign syl-plus">+</span>'; }
       });
       html += '<span class="op-sign">=</span>';
-      html += '<button class="result-syllable' + (blockSolved ? ' done' : ' pending') + (word.length > 1 ? ' result-word' : '') + '" id="combinedChar" type="button">' + (blockSolved ? word : '?') + '</button>';
+      html += '<button class="result-syllable' + (blockSolved ? (blockRevealed ? ' revealed' : ' done') : ' pending') + (word.length > 1 ? ' result-word' : '') + '" id="combinedChar" type="button">' + (blockSolved ? word : '?') + '</button>';
       document.getElementById('blocksRow').innerHTML = html;
       const resBtn = document.getElementById('combinedChar');
       if (resBtn) { resBtn.addEventListener('click', function () { speakTargetWord(); }); }
 
       const fb = document.getElementById('blocksFeedback');
       const cur = syls[Math.min(blockStep, syls.length - 1)];
-      fb.classList.remove('ok', 'mid', 'guide');
+      fb.classList.remove('ok', 'mid', 'guide', 'chance', 'reveal');
       if (blockSolved) {
-        fb.textContent = "정답! '" + word + "' 완성! 🎉";
-        fb.classList.add('ok');
+        if (blockRevealed) {
+          fb.textContent = "아쉬워요! 정답은 '" + word + "'" + josaIeyo(word) + '. 다음 문제로 넘어갈게요!';
+          fb.classList.add('reveal');
+        } else {
+          fb.textContent = "정답! '" + word + "' 완성! 🎉";
+          fb.classList.add('ok');
+        }
       } else if (blockStep > 0) {
         fb.textContent = "'" + syls[blockStep - 1].ch + "' 완성! 이제 '" + cur.ch + "'를 만들어 봐!";
         fb.classList.add('mid');
@@ -2131,7 +2171,7 @@ html, body {
       }
 
       document.getElementById('blocksProgress').textContent = '⭐ ' + blockStars + ' · 🔥 연속 ' + blockCombo + ' · 완성 ' + blockDoneCount + '개';
-      document.getElementById('blocksNextBtn').classList.toggle('show', blockSolved);
+      document.getElementById('blocksNextBtn').classList.toggle('show', blockSolved && !blockRevealed);
 
       cGrid.querySelectorAll('.jamo-tile').forEach(function (b) { b.classList.toggle('selected-c', !blockSolved && !!blockCho[blockStep] && b.textContent === blockCho[blockStep]); });
       vGrid.querySelectorAll('.jamo-tile').forEach(function (b) { b.classList.toggle('selected-v', !blockSolved && !!blockJung[blockStep] && b.textContent === blockJung[blockStep]); });
@@ -2145,12 +2185,66 @@ html, body {
       setTimeout(function () { btn.classList.remove('wrong-shake'); }, 420);
     }
 
+    // 이번 글자 단계에서 이미 틀려서 잠시 막아 둔 자모 타일을 되돌린다
+    function clearBlockWrongMarks() {
+      blockWrongMarks = {};
+      [cGrid, vGrid, fGrid].forEach(function (g) {
+        if (!g) { return; }
+        g.querySelectorAll('.jamo-tile.wrong-marked').forEach(function (b) {
+          b.classList.remove('wrong-marked');
+          b.disabled = false;
+        });
+      });
+    }
+
+    function cancelBlockAutoTimer(runIfPending) {
+      if (!blockAutoTimer) { return; }
+      clearTimeout(blockAutoTimer);
+      blockAutoTimer = null;
+      if (runIfPending) { advanceBlockWord(); }
+    }
+
+    function advanceBlockWord() {
+      cancelBlockAutoTimer(false);
+      blockIdx = (blockIdx + 1) % hangulLevelItems().length;
+      blockStep = 0; blockSolved = false; blockWrong = false;
+      blockRevealed = false; blockWrongCount = 0;
+      blockCho = []; blockJung = []; blockJong = [];
+      clearBlockWrongMarks();
+      renderBlocks();
+      speakTargetWord();
+    }
+
+    // 두 번째 오답: 정답 글자 전체를 채워 보여 주고 별·미션 없이 1.5초 뒤 다음 문제로 넘어간다
+    function revealBlockAnswer() {
+      const syls = blockSyllables();
+      blockCho = []; blockJung = []; blockJong = [];
+      for (let i = 0; i < syls.length; i++) {
+        blockCho[i] = syls[i].cho;
+        blockJung[i] = syls[i].jung;
+        blockJong[i] = syls[i].jong || '';
+      }
+      blockStep = syls.length - 1;
+      blockSolved = true;
+      blockRevealed = true;
+      blockCombo = 0;
+      clearBlockWrongMarks();
+      renderBlocks();
+      speakTargetWord();
+      blockAutoTimer = setTimeout(function () {
+        blockAutoTimer = null;
+        advanceBlockWord();
+      }, 1500);
+    }
+
     function finishBlock() {
       blockSolved = true;
       blockDoneCount += 1;
       blockStars += 1;
       if (!blockWrong) { blockCombo += 1; } else { blockCombo = 0; }
       blockWrong = false;
+      blockWrongCount = 0;
+      clearBlockWrongMarks();
       lsSet('bj_blocks_done', String(blockDoneCount));
       speakTargetWord();
       renderBlocks();
@@ -2158,7 +2252,9 @@ html, body {
     }
 
     function chooseJamo(kind, jamo, btn) {
-      if (blockSolved) { return; }
+      if (blockSolved || blockAutoTimer) { return; }
+      const markKey = kind + ':' + jamo;
+      if (blockWrongMarks[markKey]) { return; }
       const syls = blockSyllables();
       const si = blockStep;
       const cur = syls[si];
@@ -2174,6 +2270,7 @@ html, body {
         if (sylDone) {
           if (si < syls.length - 1) {
             blockStep = si + 1;
+            clearBlockWrongMarks();
             speakText(cur.ch);
             renderBlocks();
           } else {
@@ -2186,9 +2283,18 @@ html, body {
         shakeTile(btn);
         blockWrong = true;
         blockCombo = 0;
-        fb.textContent = "'" + jamo + "'는 아니에요. 다시 찾아볼까? 🤔";
-        fb.classList.remove('ok', 'mid', 'guide');
-        document.getElementById('blocksProgress').textContent = '⭐ ' + blockStars + ' · 🔥 연속 ' + blockCombo + ' · 완성 ' + blockDoneCount + '개';
+        blockWrongCount += 1;
+        if (blockWrongCount >= 2) {
+          revealBlockAnswer();
+        } else {
+          blockWrongMarks[markKey] = true;
+          btn.disabled = true;
+          btn.classList.add('wrong-marked');
+          fb.textContent = '한 번 더 생각해 봐! (기회 1번 남음)';
+          fb.classList.remove('ok', 'mid', 'guide', 'reveal');
+          fb.classList.add('chance');
+          document.getElementById('blocksProgress').textContent = '⭐ ' + blockStars + ' · 🔥 연속 ' + blockCombo + ' · 완성 ' + blockDoneCount + '개';
+        }
       }
     }
 
@@ -2219,15 +2325,22 @@ html, body {
 
     document.getElementById('speakBtn').addEventListener('click', function () { speakTargetWord(); });
     document.getElementById('blocksNextBtn').addEventListener('click', function () {
-      blockIdx = (blockIdx + 1) % hangulLevelItems().length;
-      blockStep = 0; blockSolved = false; blockWrong = false;
-      blockCho = []; blockJung = []; blockJong = [];
-      renderBlocks();
-      speakTargetWord();
+      advanceBlockWord();
     });
 
     // ===== 낱말 퀴즈 (그림 + 설명 힌트 + 소리) =====
     let quizIdx = 0, quizLocked = false;
+    let quizWrongCount = 0, quizAutoTimer = null;
+
+    function cancelQuizAutoTimer(runIfPending) {
+      if (!quizAutoTimer) { return; }
+      clearTimeout(quizAutoTimer);
+      quizAutoTimer = null;
+      if (runIfPending) {
+        quizIdx = (quizIdx + 1) % quizPool().length;
+        loadQuiz();
+      }
+    }
     let quizSolvedByLevel = [{}, {}, {}];
     try {
       const savedQuiz = JSON.parse(lsGet('bj_hangul_quiz_v2') || '{}');
@@ -2287,7 +2400,9 @@ html, body {
     }
 
     function loadQuiz() {
+      if (quizAutoTimer) { clearTimeout(quizAutoTimer); quizAutoTimer = null; }
       quizLocked = false;
+      quizWrongCount = 0;
       const pool = quizPool();
       const item = pool[quizIdx % pool.length];
       document.getElementById('quizPic').textContent = item.pic;
@@ -2307,17 +2422,19 @@ html, body {
       const answer = chars[blankIdx];
       const fb = document.getElementById('quizFeedback');
       fb.textContent = '빈칸에 들어갈 글자를 골라요!';
-      fb.classList.remove('ok');
+      fb.classList.remove('ok', 'chance', 'reveal');
       const nextBtn = document.getElementById('quizNextBtn');
       nextBtn.classList.remove('show');
       const optsWrap = document.getElementById('quizOptions');
       optsWrap.innerHTML = '';
       const opts = [answer].concat(quizDistractors(answer, item.word)).sort(function () { return Math.random() - 0.5; });
+      let correctBtn = null;
       opts.forEach(function (opt) {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'opt-btn';
         btn.textContent = opt;
+        if (opt === answer) { correctBtn = btn; }
         btn.addEventListener('click', function () {
           if (quizLocked) { return; }
           if (opt === answer) {
@@ -2327,6 +2444,7 @@ html, body {
             slots.children[blankIdx].classList.remove('blank');
             fb.textContent = '정답! ' + item.word + '! 🎉';
             fb.classList.add('ok');
+            fb.classList.remove('chance', 'reveal');
             speakText(item.word);
             if (!quizSolvedByLevel[hLevel]) { quizSolvedByLevel[hLevel] = {}; }
             quizSolvedByLevel[hLevel][item.word] = true;
@@ -2336,9 +2454,29 @@ html, body {
             recordMission('hangul');
           } else {
             btn.classList.add('wrong');
-            fb.textContent = '다시 한번 골라볼까요?';
-            fb.classList.remove('ok');
-            setTimeout(function () { btn.classList.remove('wrong'); }, 380);
+            btn.disabled = true;
+            btn.classList.add('wrong-marked');
+            quizWrongCount += 1;
+            if (quizWrongCount >= 2) {
+              // 두 번째 오답: 정답을 보여 주고 미션·완료 없이 1.5초 뒤 다음 문제로 넘어간다
+              quizLocked = true;
+              if (correctBtn) { correctBtn.classList.add('correct', 'reveal-correct'); }
+              slots.children[blankIdx].textContent = answer;
+              slots.children[blankIdx].classList.remove('blank');
+              fb.textContent = "아쉬워요! 정답은 '" + answer + "'" + josaIeyo(answer) + '. 다음 문제로 넘어갈게요!';
+              fb.classList.remove('ok', 'chance');
+              fb.classList.add('reveal');
+              speakText(item.word);
+              quizAutoTimer = setTimeout(function () {
+                quizAutoTimer = null;
+                quizIdx = (quizIdx + 1) % quizPool().length;
+                loadQuiz();
+              }, 1500);
+            } else {
+              fb.textContent = '한 번 더 생각해 봐! (기회 1번 남음)';
+              fb.classList.remove('ok', 'reveal');
+              fb.classList.add('chance');
+            }
           }
         });
         optsWrap.appendChild(btn);
@@ -2346,6 +2484,7 @@ html, body {
     }
 
     document.getElementById('quizNextBtn').addEventListener('click', function () {
+      cancelQuizAutoTimer(false);
       quizIdx = (quizIdx + 1) % quizPool().length;
       loadQuiz();
     });
@@ -2356,12 +2495,16 @@ html, body {
 
     // ===== 단계 전환 (1단계 → 2단계 → 3단계) =====
     function setHangulLevel(lv) {
+      cancelBlockAutoTimer(false);
+      cancelQuizAutoTimer(false);
       hLevel = lv;
       document.querySelectorAll('.level-btn[data-hlevel]').forEach(function (b) {
         b.classList.toggle('active', parseInt(b.getAttribute('data-hlevel'), 10) === lv);
       });
       blockIdx = 0; blockStep = 0; blockSolved = false; blockWrong = false;
+      blockRevealed = false; blockWrongCount = 0;
       blockCho = []; blockJung = []; blockJong = [];
+      clearBlockWrongMarks();
       pickerColumnsEl.classList.toggle('has-final', lv === 2);
       document.getElementById('finalPicker').style.display = (lv === 2) ? '' : 'none';
       renderBlocks();
@@ -2375,6 +2518,30 @@ html, body {
       });
     });
     setHangulLevel(0);
+
+    // ==========================================================
+    // 2회 오답 자동 넘김 타이머 정리: 다른 탭·모드·단계로 옮겨 갈 때
+    // 대기 중이던 자동 넘김을 먼저 반영해, 숨은 화면에서 늦게 넘어가는 일이 없게 한다
+    // ==========================================================
+    function flushPendingQuizTimers() {
+      cancelBlockAutoTimer(true);
+      cancelQuizAutoTimer(true);
+      cancelMathAutoTimer(true);
+      cancelEngAutoTimer(true);
+    }
+    (function () {
+      const navSelector = '.subj-btn, .home-card[data-subj], [data-sub], [data-math-sub], [data-esub], [data-hlevel], [data-elevel], #backToChartBtn';
+      document.addEventListener('click', function (e) {
+        let t = e.target;
+        while (t && t !== document) {
+          if (t.nodeType === 1 && t.matches && t.matches(navSelector)) {
+            if (!t.classList.contains('active')) { flushPendingQuizTimers(); }
+            return;
+          }
+          t = t.parentNode;
+        }
+      }, true);
+    })();
 
     // 한글 따라 쓰기
     const TRACE_LIST = ['피','카','츄','파','이','리','꼬','부','기','뮤','잠','보'];
@@ -2469,6 +2636,26 @@ html, body {
     let practiceQIdx = 0;
     const PRACTICE_TOTAL = 10;
     let practiceLocked = false;
+    let mathWrongCount = 0, mathAutoTimer = null, mathPendingAction = null;
+
+    function cancelMathAutoTimer(runIfPending) {
+      if (!mathAutoTimer) { return; }
+      clearTimeout(mathAutoTimer);
+      mathAutoTimer = null;
+      const action = mathPendingAction;
+      mathPendingAction = null;
+      if (runIfPending && typeof action === 'function') { action(); }
+    }
+
+    function scheduleMathAutoAdvance(action, delay) {
+      mathPendingAction = action;
+      mathAutoTimer = setTimeout(function () {
+        mathAutoTimer = null;
+        const act = mathPendingAction;
+        mathPendingAction = null;
+        if (typeof act === 'function') { act(); }
+      }, delay);
+    }
 
     function switchMathSub(tabName) {
       document.querySelectorAll('[data-math-sub]').forEach(b => b.classList.toggle('active', b.dataset.mathSub === tabName));
@@ -2540,7 +2727,9 @@ html, body {
     }
 
     function loadKumonQuestion() {
+      cancelMathAutoTimer(false);
       practiceLocked = false;
+      mathWrongCount = 0;
       document.getElementById('practiceTitle').textContent = `${curKumonItem.code} · ${curKumonItem.title}`;
       document.getElementById('practiceStep').textContent = `${practiceQIdx + 1} / ${PRACTICE_TOTAL}`;
       const prob = genKumonProblem(curKumonItem.mode);
@@ -2566,16 +2755,19 @@ html, body {
         document.getElementById('mathFeedback').textContent = `${prob.a} ${prob.op} ${prob.b} = ?`;
       }
 
+      document.getElementById('mathFeedback').classList.remove('chance', 'reveal');
       const opts = new Set([prob.ans]);
       while (opts.size < 4) opts.add(Math.max(0, prob.ans + Math.floor(Math.random() * 7) - 3));
 
       const optWrap = document.getElementById('mathOptions');
       optWrap.innerHTML = '';
+      let correctBtn = null;
       [...opts].sort((x, y) => x - y).forEach(num => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'opt-btn';
         btn.textContent = String(num);
+        if (num === prob.ans) { correctBtn = btn; }
         btn.addEventListener('click', () => {
           if (practiceLocked) return;
           if (num === prob.ans) {
@@ -2590,11 +2782,12 @@ html, body {
               mb.classList.remove('blank');
             }
             document.getElementById('mathFeedback').textContent = `정답! 참 잘했어요!`;
+            document.getElementById('mathFeedback').classList.remove('chance', 'reveal');
             speakText(String(prob.ans));
             practiceQIdx += 1;
             recordMission('math');
 
-            setTimeout(() => {
+            scheduleMathAutoAdvance(() => {
               if (practiceQIdx >= PRACTICE_TOTAL) {
                 kumonClear[curKumonItem.id] = (kumonClear[curKumonItem.id] || 0) + 1;
                 lsSet('bj_kumon_clear', JSON.stringify(kumonClear));
@@ -2608,8 +2801,32 @@ html, body {
             }, 900);
           } else {
             btn.classList.add('wrong');
-            document.getElementById('mathFeedback').textContent = '다시 한번 생각해 볼까요?';
-            setTimeout(() => btn.classList.remove('wrong'), 380);
+            btn.disabled = true;
+            btn.classList.add('wrong-marked');
+            mathWrongCount += 1;
+            const mathFb = document.getElementById('mathFeedback');
+            if (mathWrongCount >= 2) {
+              // 두 번째 오답: 정답을 보여 주고 미션·진도 없이 1.5초 뒤 다음 문제로 넘어간다
+              practiceLocked = true;
+              if (correctBtn) { correctBtn.classList.add('correct', 'reveal-correct'); }
+              if (prob.kind === 'seq') {
+                row.children[prob.blankPos].textContent = String(prob.ans);
+                row.children[prob.blankPos].classList.remove('blank');
+              } else {
+                const mb = document.getElementById('mathBlank');
+                mb.textContent = String(prob.ans);
+                mb.classList.remove('blank');
+              }
+              mathFb.textContent = "아쉬워요! 정답은 " + prob.ans + josaIeyo(String(prob.ans)) + '. 다음 문제로 넘어갈게요!';
+              mathFb.classList.remove('chance');
+              mathFb.classList.add('reveal');
+              speakText(String(prob.ans));
+              scheduleMathAutoAdvance(() => { loadKumonQuestion(); }, 1500);
+            } else {
+              mathFb.textContent = '한 번 더 생각해 봐! (기회 1번 남음)';
+              mathFb.classList.remove('reveal');
+              mathFb.classList.add('chance');
+            }
           }
         });
         optWrap.appendChild(btn);
@@ -2712,6 +2929,17 @@ html, body {
 
     const ENG_VOWELS = ['a', 'e', 'i', 'o', 'u'];
     let eLevel = 0, engCardIdx = 0, engQuizIdx = 0, engQuizLocked = false;
+    let engWrongCount = 0, engAutoTimer = null;
+
+    function cancelEngAutoTimer(runIfPending) {
+      if (!engAutoTimer) { return; }
+      clearTimeout(engAutoTimer);
+      engAutoTimer = null;
+      if (runIfPending) {
+        engQuizIdx = (engQuizIdx + 1) % engItems().length;
+        loadEngQuiz();
+      }
+    }
     let engQuizSolvedByLevel = [{}, {}, {}];
     try {
       const savedEngQuiz = JSON.parse(lsGet('bj_eng_quiz_v2') || '{}');
@@ -2754,8 +2982,36 @@ html, body {
     }
 
     // ---- 🎯 소리 맞추기 미션 게임 ----
+    // 오답 처리: 1번째는 한 번 더 기회, 2번째는 정답을 보여 주고 미션 없이 1.5초 뒤 자동으로 다음 문제로 넘어간다
+    function engWrongTap(btn, correctBtn, answerMsg, speakFn) {
+      btn.classList.add('wrong');
+      btn.disabled = true;
+      btn.classList.add('wrong-marked');
+      engWrongCount += 1;
+      const fb = document.getElementById('engQuizFeedback');
+      if (engWrongCount >= 2) {
+        engQuizLocked = true;
+        if (correctBtn) { correctBtn.classList.add('correct', 'reveal-correct'); }
+        fb.textContent = answerMsg;
+        fb.classList.remove('ok', 'chance');
+        fb.classList.add('reveal');
+        if (speakFn) { speakFn(); }
+        engAutoTimer = setTimeout(function () {
+          engAutoTimer = null;
+          engQuizIdx = (engQuizIdx + 1) % engItems().length;
+          loadEngQuiz();
+        }, 1500);
+      } else {
+        fb.textContent = '한 번 더 생각해 봐! (기회 1번 남음)';
+        fb.classList.remove('ok', 'reveal');
+        fb.classList.add('chance');
+      }
+    }
+
     function loadEngQuiz() {
+      if (engAutoTimer) { clearTimeout(engAutoTimer); engAutoTimer = null; }
       engQuizLocked = false;
+      engWrongCount = 0;
       const items = engItems();
       const it = items[engQuizIdx % items.length];
       const picEl = document.getElementById('engQuizPic');
@@ -2766,7 +3022,7 @@ html, body {
       const nextBtn = document.getElementById('engNextBtn');
       nextBtn.classList.remove('show');
       fb.textContent = '🔊 소리 듣기를 누르고 알맞은 것을 골라요!';
-      fb.classList.remove('ok');
+      fb.classList.remove('ok', 'chance', 'reveal');
       wrap.innerHTML = '';
       const solvedMap = engQuizSolvedByLevel[eLevel] || {};
       document.getElementById('engQuizCount').textContent = Object.keys(solvedMap).length + ' / ' + items.length + ' 완료';
@@ -2778,11 +3034,13 @@ html, body {
         const pool = [it];
         const rest = engShuffle(items.filter(function (x) { return x !== it; }));
         while (pool.length < 4 && rest.length) { pool.push(rest.shift()); }
+        let correctBtn = null;
         engShuffle(pool).forEach(function (opt) {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'opt-btn eng-pic-opt';
           btn.innerHTML = '<span class="eng-opt-pic">' + opt.pic + '</span><span>' + opt.word + '</span>';
+          if (opt === it) { correctBtn = btn; }
           btn.addEventListener('click', function () {
             if (engQuizLocked) { return; }
             if (opt === it) {
@@ -2790,6 +3048,7 @@ html, body {
               btn.classList.add('correct');
               fb.textContent = '정답! ' + it.l + ' is for ' + it.word + '! 🎉';
               fb.classList.add('ok');
+              fb.classList.remove('chance', 'reveal');
               speakText(it.l + ', ' + it.word, 'en-US');
               if (!engQuizSolvedByLevel[eLevel]) { engQuizSolvedByLevel[eLevel] = {}; }
               engQuizSolvedByLevel[eLevel][it.word] = true;
@@ -2798,10 +3057,7 @@ html, body {
               nextBtn.classList.add('show');
               recordMission('english');
             } else {
-              btn.classList.add('wrong');
-              fb.textContent = '다시 한번 골라볼까요?';
-              fb.classList.remove('ok');
-              setTimeout(function () { btn.classList.remove('wrong'); }, 380);
+              engWrongTap(btn, correctBtn, '아쉬워요! 정답은 ' + it.word + ' (' + it.ko + ')' + josaIeyo(it.ko) + '. 다음 문제로 넘어갈게요!', function () { speakText(it.l + ', ' + it.word, 'en-US'); });
             }
           });
           wrap.appendChild(btn);
@@ -2814,11 +3070,13 @@ html, body {
         }).join(' ');
         subEl.textContent = eLevel === 1 ? '그림을 보고 빈칸에 들어갈 모음을 골라요!' : '그림을 보고 빈칸에 들어갈 소리를 골라요!';
         const answer = engQuizAnswer(it);
+        let correctBtn = null;
         engQuizChoicesFor(it).forEach(function (opt) {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'opt-btn';
           btn.textContent = opt;
+          if (opt === answer) { correctBtn = btn; }
           btn.addEventListener('click', function () {
             if (engQuizLocked) { return; }
             if (opt === answer) {
@@ -2827,6 +3085,7 @@ html, body {
               promptEl.innerHTML = engSegsHTML(it);
               fb.textContent = '정답! ' + it.w + ' · ' + it.ko + ' ' + it.pic + ' 🎉';
               fb.classList.add('ok');
+              fb.classList.remove('chance', 'reveal');
               speakText(it.w, 'en-US');
               if (!engQuizSolvedByLevel[eLevel]) { engQuizSolvedByLevel[eLevel] = {}; }
               engQuizSolvedByLevel[eLevel][it.w] = true;
@@ -2835,10 +3094,7 @@ html, body {
               nextBtn.classList.add('show');
               recordMission('english');
             } else {
-              btn.classList.add('wrong');
-              fb.textContent = '다시 한번 골라볼까요?';
-              fb.classList.remove('ok');
-              setTimeout(function () { btn.classList.remove('wrong'); }, 380);
+              engWrongTap(btn, correctBtn, '아쉬워요! 정답은 \'' + answer + '\' — ' + it.w + ' (' + it.ko + ')' + josaIeyo(it.ko) + '. 다음 문제로 넘어갈게요!', function () { speakText(it.w, 'en-US'); });
             }
           });
           wrap.appendChild(btn);
@@ -2852,6 +3108,7 @@ html, body {
       else { speakText(it.w, 'en-US'); }
     });
     document.getElementById('engNextBtn').addEventListener('click', function () {
+      cancelEngAutoTimer(false);
       engQuizIdx = (engQuizIdx + 1) % engItems().length;
       loadEngQuiz();
     });
@@ -2918,6 +3175,7 @@ html, body {
       });
     });
     function setEngLevel(lv) {
+      cancelEngAutoTimer(false);
       eLevel = lv;
       document.querySelectorAll('[data-elevel]').forEach(function (b) {
         b.classList.toggle('active', parseInt(b.getAttribute('data-elevel'), 10) === lv);
