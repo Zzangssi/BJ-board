@@ -559,17 +559,40 @@ html, body {
     .combine-row { grid-gap: 6px; gap: 6px; }
     .combine-row > * + * { margin-left: 6px; }
     .mini-slot.empty { background: var(--surface-soft); border: 2px dashed var(--border); color: var(--text-muted); }
+    /* 목표 조립 칸 색상 연결: 첫 칸(자음)=파랑 / 둘째 칸(모음)=빨강 / 받침 칸=초록 */
+    .mini-slot.slot-c.empty { background: rgba(59, 130, 246, 0.18); border: 2px dashed #60A5FA; color: #BFDBFE; }
+    .mini-slot.slot-v.empty { background: rgba(239, 68, 68, 0.18); border: 2px dashed #F87171; color: #FECACA; }
     .mini-slot.slot-f { background: var(--green); color: #FFF; }
-    .jamo-tile.final-tile { font-size: 22px; }
-    .jamo-tile.selected-f { background: var(--green); border-color: var(--green-shadow); color: #FFF; }
-    .jamo-tile.wrong-shake { animation: shake 0.32s ease; background: #5B2A2E; border-color: var(--poke-red); }
+    .mini-slot.slot-f.empty { background: rgba(34, 197, 94, 0.18); border: 2px dashed #4ADE80; color: #BBF7D0; }
+    /* 지금 채우는 칸의 테두리 강조도 칸 색과 같은 계열로 */
+    .syl-group.active .mini-slot.slot-c { box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.85); }
+    .syl-group.active .mini-slot.slot-v { box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.85); }
+    .syl-group.active .mini-slot.slot-f { box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.85); }
+    /* 자음·모음·받침 고르기 버튼 색상 하이라이트 (다크 배경 위에서도 뚜렷하게) */
+    .jamo-tile.c-tile { background: rgba(59, 130, 246, 0.22); border-color: #60A5FA; color: #DBEAFE; }
+    .jamo-tile.v-tile { background: rgba(239, 68, 68, 0.22); border-color: #F87171; color: #FEE2E2; }
+    .jamo-tile.final-tile { font-size: 22px; background: rgba(34, 197, 94, 0.20); border-color: #4ADE80; color: #DCFCE7; }
+    .jamo-tile.c-tile.selected-c { background: #3B82F6; border-color: #1D4ED8; color: #FFFFFF; }
+    .jamo-tile.v-tile.selected-v { background: #EF4444; border-color: #B91C1C; color: #FFFFFF; }
+    .jamo-tile.final-tile.selected-f { background: var(--green); border-color: var(--green-shadow); color: #FFF; }
+    .jamo-tile.wrong-shake { animation: shake 0.32s ease; background: #5B2A2E; border-color: #F87171; color: #FEE2E2; }
     .result-syllable.pending { background: var(--surface-soft); border: 3px dashed var(--wood-dark); box-shadow: none; color: var(--text-muted); }
     .result-syllable.done { animation: blockPop 0.45s ease; }
     .result-syllable.result-word { min-width: 112px; font-size: 38px; padding: 0 12px; }
     @keyframes blockPop { 0% { transform: scale(0.82); } 60% { transform: scale(1.1); } 100% { transform: scale(1); } }
     .blocks-feedback { min-height: 24px; font-family: 'Jua', sans-serif; font-size: 17px; color: #F87171; line-height: 1.3; }
+    .blocks-feedback.guide { color: #F1F5F9; }
     .blocks-feedback.ok { color: #86EFAC; }
     .blocks-feedback.mid { color: #FDE68A; }
+
+    /* 단계별 색상 배지: 1 자음=파랑 / 2 모음=빨강 / 3 받침=초록 */
+    .section-label.pick-c { color: #93C5FD; }
+    .section-label.pick-v { color: #FCA5A5; }
+    .section-label.pick-f { color: #86EFAC; }
+    .section-label .pick-tag { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 13px; line-height: 1.35; border: 2px solid transparent; border-bottom-width: 3px; }
+    .section-label.pick-c .pick-tag { background: rgba(59, 130, 246, 0.22); border-color: #60A5FA; color: #DBEAFE; }
+    .section-label.pick-v .pick-tag { background: rgba(239, 68, 68, 0.22); border-color: #F87171; color: #FEE2E2; }
+    .section-label.pick-f .pick-tag { background: rgba(34, 197, 94, 0.20); border-color: #4ADE80; color: #DCFCE7; }
     .blocks-actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; width: 100%; }
     .blocks-actions > * + * { margin-left: 10px; margin-top: 8px; }
     .blocks-btn { min-height: 48px; font-size: 17px; display: inline-flex; align-items: center; justify-content: center; }
@@ -671,6 +694,7 @@ html, body {
       .mission-hero-sub { font-size: 11px; }
       .card { padding: 12px; border-radius: 18px; }
       .section-label { margin-bottom: 6px; font-size: 15px; }
+      .section-label .pick-tag { padding: 0 8px; font-size: 12px; line-height: 1.2; border-width: 2px; }
       .sub-tabs { grid-gap: 8px; gap: 8px; }
       .sub-btn { min-height: 36px; font-size: 15px; padding: 2px 4px; line-height: 1.15; }
 
@@ -1130,15 +1154,15 @@ html, body {
         </div>
         <div class="picker-columns" id="pickerColumns">
           <div class="card">
-            <h2 class="section-label"><span>1️⃣ 자음 고르기</span><span>파란 블록</span></h2>
+            <h2 class="section-label picker-label pick-c"><span>1️⃣ 자음 고르기</span><span class="pick-tag">파란 블록</span></h2>
             <div class="tile-grid" id="consonantGrid"></div>
           </div>
           <div class="card">
-            <h2 class="section-label"><span>2️⃣ 모음 고르기</span><span>빨간 블록</span></h2>
+            <h2 class="section-label picker-label pick-v"><span>2️⃣ 모음 고르기</span><span class="pick-tag">빨간 블록</span></h2>
             <div class="tile-grid" id="vowelGrid"></div>
           </div>
           <div class="card" id="finalPicker" style="display:none;">
-            <h2 class="section-label"><span>3️⃣ 받침 고르기</span><span>초록 블록</span></h2>
+            <h2 class="section-label picker-label pick-f"><span>3️⃣ 받침 고르기</span><span class="pick-tag">초록 블록</span></h2>
             <div class="tile-grid" id="finalGrid"></div>
           </div>
         </div>
@@ -1473,6 +1497,7 @@ html, body {
     }
     function lsSet(key, value) {
       try { window.localStorage.setItem(key, value); } catch (e) {}
+      if (key && key.indexOf('bj_') === 0 && typeof bjSyncOnLocalSet === 'function') { bjSyncOnLocalSet(key); }
     }
 
     const POKEDEX = [
@@ -1856,73 +1881,63 @@ html, body {
           { ch: '가', pic: '🎒', word: '가방', hint: '책과 물건을 넣고 다니는 가방이에요.' },
           { ch: '나', pic: '🦋', word: '나비', hint: '날개를 펄럭이며 날아다니는 곤충이에요.' },
           { ch: '다', pic: '🦵', word: '다리', hint: '걸을 때 쓰는 몸의 부분이에요.' },
+          { ch: '라', pic: '🍜', word: '라면', hint: '뜨거운 국물에 면을 넣고 끓여 먹는 음식이에요.' },
           { ch: '마', pic: '🎩', word: '마술', hint: '모자에서 토끼를 꺼내는 신기한 것이에요.' },
           { ch: '바', pic: '🌊', word: '바다', hint: '물이 넓게 펼쳐진 곳이에요.' },
           { ch: '사', pic: '🍎', word: '사과', hint: '빨갛고 아삭한 과일이에요.' },
           { ch: '아', pic: '👶', word: '아기', hint: '엄마 아빠가 돌봐 주는 작은 사람이에요.' },
           { ch: '자', pic: '🚗', word: '자동차', hint: '바퀴가 달려 길에서 달려요.' },
-          { ch: '하', pic: '🦛', word: '하마', hint: '입이 아주 큰 물속 동물이에요.' },
-          { ch: '고', pic: '🐱', word: '고양이', hint: '야옹 하고 우는 동물이에요.' },
-          { ch: '노', pic: '🎵', word: '노래', hint: '흥얼흥얼 부르는 것이에요.' },
-          { ch: '모', pic: '👒', word: '모자', hint: '머리에 쓰는 물건이에요.' },
-          { ch: '소', pic: '🐮', word: '소', hint: '음메 하고 우는 동물이에요.' },
-          { ch: '오', pic: '🦆', word: '오리', hint: '꽥꽥 헤엄치는 새예요.' },
-          { ch: '우', pic: '☔', word: '우산', hint: '비 올 때 펴서 쓰는 물건이에요.' },
-          { ch: '무', pic: '🌈', word: '무지개', hint: '비 온 뒤 하늘에 뜨는 일곱 빛깔이에요.' },
-          { ch: '수', pic: '🍉', word: '수박', hint: '여름에 먹는 크고 둥근 과일이에요.' },
-          { ch: '피', pic: '⚡', word: '피카츄', hint: '볼트를 내뿜는 노란 포켓몬이에요.' },
-          { ch: '기', pic: '🚂', word: '기차', hint: '칙칙폭폭 소리를 내며 달려요.' },
-          { ch: '이', pic: '🦷', word: '이', hint: '입안에 있는 하얀 것이에요.' },
-          { ch: '지', pic: '🗺️', word: '지도', hint: '길을 한눈에 보여 주는 그림이에요.' },
-          { ch: '토', pic: '🐰', word: '토끼', hint: '깡충깡충 뛰어다니는 동물이에요.' },
-          { ch: '버', pic: '🚌', word: '버스', hint: '많은 사람이 타고 가는 커다란 차예요.' },
-          { ch: '커', pic: '☕', word: '커피', hint: '향이 좋은 진한 마실 것이에요.' }
+          { ch: '차', pic: '🍵', word: '차', hint: '따뜻한 물에 우려 마시는 향긋한 것이에요.' },
+          { ch: '카', pic: '🍛', word: '카레', hint: '노란 국물에 밥을 말아 먹는 음식이에요.' },
+          { ch: '타', pic: '🌮', word: '타코', hint: '납작한 빵에 고기와 채소를 넣어 먹는 음식이에요.' },
+          { ch: '파', pic: '🍍', word: '파인애플', hint: '울퉁불퉁한 껍질 속이 달콤한 열매예요.' },
+          { ch: '하', pic: '🦛', word: '하마', hint: '입이 아주 큰 물속 동물이에요.' }
         ]
       },
       {
         badge: '2단계', name: '받침 없는 낱말',
         items: [
-          { w: '나비', pic: '🦋', hint: '날개를 펄럭이며 날아다니는 곤충이에요.' },
-          { w: '오리', pic: '🦆', hint: '물에서 헤엄치는 꽥꽥 우는 새예요.' },
-          { w: '우유', pic: '🥛', hint: '소에서 나오는 하얀 마실 것이에요.' },
+          { w: '거미', pic: '🕷️', hint: '다리가 여덟 개이고 줄을 뽑아요.' },
+          { w: '구두', pic: '👞', hint: '발에 신는 반짝이는 신발이에요.' },
           { w: '기차', pic: '🚂', hint: '칙칙폭폭 소리를 내며 길게 달려요.' },
-          { w: '모자', pic: '👒', hint: '머리에 쓰는 물건이에요.' },
-          { w: '바다', pic: '🌊', hint: '넓고 짠물이 가득한 곳이에요.' },
-          { w: '아기', pic: '👶', hint: '엄마 아빠가 돌봐 주는 작은 사람이에요.' },
           { w: '나무', pic: '🌳', hint: '줄기와 잎이 있고 열매가 열려요.' },
+          { w: '나비', pic: '🦋', hint: '날개를 펄럭이며 날아다니는 곤충이에요.' },
+          { w: '모자', pic: '👒', hint: '머리에 쓰는 물건이에요.' },
+          { w: '바나나', pic: '🍌', hint: '노랗고 길쭉한 달콤한 과일이에요.' },
+          { w: '바다', pic: '🌊', hint: '넓고 짠물이 가득한 곳이에요.' },
+          { w: '비누', pic: '🧼', hint: '손을 씻을 때 거품이 나요.' },
+          { w: '사자', pic: '🦁', hint: '갈기가 멋진 동물의 왕이에요.' },
+          { w: '아기', pic: '👶', hint: '엄마 아빠가 돌봐 주는 작은 사람이에요.' },
+          { w: '야구', pic: '⚾', hint: '공과 방망이로 하는 운동이에요.' },
+          { w: '여우', pic: '🦊', hint: '꾀가 많은 빨간 동물이에요.' },
+          { w: '오리', pic: '🦆', hint: '물에서 헤엄치는 꽥꽥 우는 새예요.' },
+          { w: '오이', pic: '🥒', hint: '초록색 길쭉한 채소예요.' },
+          { w: '우유', pic: '🥛', hint: '소에서 나오는 하얀 마실 것이에요.' },
+          { w: '지구', pic: '🌍', hint: '우리가 사는 동그란 별이에요.' },
           { w: '포도', pic: '🍇', hint: '동글동글 보라색 과일이에요.' },
           { w: '피자', pic: '🍕', hint: '치즈가 쭉 늘어나는 음식이에요.' },
-          { w: '비누', pic: '🧼', hint: '손을 씻을 때 거품이 나요.' },
-          { w: '수박', pic: '🍉', hint: '초록 껍질에 빨간 속이 여름 과일이에요.' },
-          { w: '거미', pic: '🕷️', hint: '다리가 여덟 개이고 줄을 뽑아요.' },
-          { w: '사자', pic: '🦁', hint: '갈기가 멋진 동물의 왕이에요.' },
-          { w: '여우', pic: '🦊', hint: '꾀가 많은 빨간 동물이에요.' },
-          { w: '오이', pic: '🥒', hint: '초록색 길쭉한 채소예요.' },
-          { w: '야구', pic: '⚾', hint: '공과 방망이로 하는 운동이에요.' },
-          { w: '지구', pic: '🌍', hint: '우리가 사는 동그란 별이에요.' },
-          { w: '구두', pic: '👞', hint: '발에 신는 반짝이는 신발이에요.' },
           { w: '하마', pic: '🦛', hint: '입이 아주 큰 물속 동물이에요.' }
         ]
       },
       {
         badge: '3단계', name: '받침 있는 글자',
         items: [
+          { ch: '곰', pic: '🐻', hint: '겨울잠을 자는 커다란 동물이에요.' },
           { ch: '공', pic: '⚽', hint: '발로 차서 노는 동그란 공이에요.' },
           { ch: '눈', pic: '❄️', hint: '겨울에 하늘에서 내리는 하얀 것이에요.' },
-          { ch: '손', pic: '✋', hint: '다섯 손가락이 달린 몸의 부분이에요.' },
-          { ch: '밥', pic: '🍚', hint: '하얀 쌀로 지은 음식이에요.' },
-          { ch: '물', pic: '💧', hint: '마시는 맑고 시원한 것이에요.' },
-          { ch: '불', pic: '🔥', hint: '뜨겁고 빨갛게 타오르는 것이에요.' },
           { ch: '달', pic: '🌙', hint: '밤하늘에 뜨는 둥근 것이에요.' },
-          { ch: '별', pic: '⭐', hint: '밤하늘에 반짝반짝 빛나요.' },
-          { ch: '곰', pic: '🐻', hint: '겨울잠을 자는 커다란 동물이에요.' },
           { ch: '문', pic: '🚪', hint: '열고 닫으며 드나드는 곳이에요.' },
-          { ch: '산', pic: '⛰️', hint: '높이 솟아오른 땅이에요.' },
-          { ch: '잠', pic: '😴', hint: '자고 있을 때 드는 것이에요.' },
-          { ch: '컵', pic: '🥤', hint: '물을 담아 마시는 물건이에요.' },
+          { ch: '물', pic: '💧', hint: '마시는 맑고 시원한 것이에요.' },
           { ch: '밤', pic: '🌰', hint: '가시 껍질 속에 든 갈색 알맹이예요.' },
+          { ch: '밥', pic: '🍚', hint: '하얀 쌀로 지은 음식이에요.' },
+          { ch: '별', pic: '⭐', hint: '밤하늘에 반짝반짝 빛나요.' },
+          { ch: '불', pic: '🔥', hint: '뜨겁고 빨갛게 타오르는 것이에요.' },
+          { ch: '산', pic: '⛰️', hint: '높이 솟아오른 땅이에요.' },
+          { ch: '손', pic: '✋', hint: '다섯 손가락이 달린 몸의 부분이에요.' },
+          { ch: '숲', pic: '🌲', hint: '나무가 가득 모여 있는 곳이에요.' },
           { ch: '옷', pic: '👕', hint: '몸에 입는 것이에요.' },
-          { ch: '숲', pic: '🌲', hint: '나무가 가득 모여 있는 곳이에요.' }
+          { ch: '잠', pic: '😴', hint: '자고 있을 때 드는 것이에요.' },
+          { ch: '컵', pic: '🥤', hint: '물을 담아 마시는 물건이에요.' }
         ]
       }
     ];
@@ -2010,7 +2025,7 @@ html, body {
 
       const fb = document.getElementById('blocksFeedback');
       const cur = syls[Math.min(blockStep, syls.length - 1)];
-      fb.classList.remove('ok', 'mid');
+      fb.classList.remove('ok', 'mid', 'guide');
       if (blockSolved) {
         fb.textContent = "정답! '" + word + "' 완성! 🎉";
         fb.classList.add('ok');
@@ -2027,7 +2042,8 @@ html, body {
         fb.textContent = "'" + cur.cho + "' 찾았어! 이제 빨간 모음을 눌러 봐!";
         fb.classList.add('mid');
       } else {
-        fb.textContent = '아래 파란 자음과 빨간 모음을 차례대로 눌러 봐요!';
+        fb.textContent = (hLevel === 2) ? '아래 파란 자음과 빨간 모음, 초록 받침을 차례대로 눌러 봐요!' : '아래 파란 자음과 빨간 모음을 차례대로 눌러 봐요!';
+        fb.classList.add('guide');
       }
 
       document.getElementById('blocksProgress').textContent = '⭐ ' + blockStars + ' · 🔥 연속 ' + blockCombo + ' · 완성 ' + blockDoneCount + '개';
@@ -2087,7 +2103,7 @@ html, body {
         blockWrong = true;
         blockCombo = 0;
         fb.textContent = "'" + jamo + "'는 아니에요. 다시 찾아볼까? 🤔";
-        fb.classList.remove('ok', 'mid');
+        fb.classList.remove('ok', 'mid', 'guide');
         document.getElementById('blocksProgress').textContent = '⭐ ' + blockStars + ' · 🔥 연속 ' + blockCombo + ' · 완성 ' + blockDoneCount + '개';
       }
     }
@@ -2095,7 +2111,7 @@ html, body {
     CONSONANTS.forEach(function (c) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'jamo-tile';
+      b.className = 'jamo-tile c-tile';
       b.textContent = c;
       b.addEventListener('click', function () { chooseJamo('c', c, b); });
       cGrid.appendChild(b);
@@ -2103,7 +2119,7 @@ html, body {
     VOWELS.forEach(function (v) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'jamo-tile';
+      b.className = 'jamo-tile v-tile';
       b.textContent = v;
       b.addEventListener('click', function () { chooseJamo('v', v, b); });
       vGrid.appendChild(b);
@@ -2150,6 +2166,13 @@ html, body {
       return Object.keys(set);
     }
 
+    // 예전 단계 목록 때 저장된 낱말이 남아 있어도 현재 목록 기준으로만 완료 수를 센다
+    function quizSolvedCount(pool, map) {
+      let n = 0;
+      pool.forEach(function (q) { if (map && map[q.word]) { n += 1; } });
+      return n;
+    }
+
     function quizDistractors(ansChar, word) {
       const d = decomposeSyllable(ansChar);
       const wordSyls = word.split('');
@@ -2186,7 +2209,7 @@ html, body {
       document.getElementById('quizPic').textContent = item.pic;
       document.getElementById('quizHint').textContent = item.hint;
       const solvedMap = quizSolvedByLevel[hLevel] || {};
-      document.getElementById('quizProgress').textContent = Object.keys(solvedMap).length + ' / ' + pool.length + ' 완료';
+      document.getElementById('quizProgress').textContent = quizSolvedCount(pool, solvedMap) + ' / ' + pool.length + ' 완료';
       const slots = document.getElementById('quizSlots');
       slots.innerHTML = '';
       const chars = item.word.split('');
@@ -2224,7 +2247,7 @@ html, body {
             if (!quizSolvedByLevel[hLevel]) { quizSolvedByLevel[hLevel] = {}; }
             quizSolvedByLevel[hLevel][item.word] = true;
             lsSet('bj_hangul_quiz_v2', JSON.stringify(quizSolvedByLevel));
-            document.getElementById('quizProgress').textContent = Object.keys(quizSolvedByLevel[hLevel]).length + ' / ' + pool.length + ' 완료';
+            document.getElementById('quizProgress').textContent = quizSolvedCount(pool, quizSolvedByLevel[hLevel]) + ' / ' + pool.length + ' 완료';
             nextBtn.classList.add('show');
             recordMission('hangul');
           } else {
@@ -3617,6 +3640,139 @@ html, body {
     document.getElementById('refreshBtn').addEventListener('click', function () {
       try { location.replace(location.pathname + '?v=' + new Date().getTime()); } catch (e) { try { location.reload(); } catch (e2) {} }
     });
+    // ===== FIREBASE_SYNC_START (웹 전용: 피클 미니앱에는 넣지 않음) =====
+    // 아이패드 ↔ 휴대폰 학습 기록 자동 동기화 (Firebase Realtime Database · 추측 불가능한 비밀 경로)
+    // - localStorage의 bj_* 학습 기록/체크/숫자 키와 updatedAt만 전송한다 (개인정보 없음).
+    // - iOS 12 Safari 호환: XMLHttpRequest만 사용 (async/await · ?. · ?? 없음).
+    // - 조용한 백그라운드 동기화: 팝업·안내 문구 없음, 실패해도 localStorage는 그대로 유지.
+    var FIREBASE_ENDPOINT = 'https://bj-board-d02b0-default-rtdb.firebaseio.com/bj_sync/630f8c5d191ce68e6bcf33c0ac42b6f1.json';
+    var BJ_SYNC_TS_KEY = 'bj_sync_updated_at';
+    var BJ_SYNC_DEBOUNCE_MS = 1500;
+    var bjSyncTimer = null;
+    var bjSyncApplying = false;
+
+    function bjSyncIsDataKey(k) {
+      return typeof k === 'string' && k.indexOf('bj_') === 0 && k.indexOf('bj_sync_') !== 0;
+    }
+
+    function bjSyncReadLocal() {
+      var data = {};
+      try {
+        for (var i = 0; i < window.localStorage.length; i++) {
+          var k = window.localStorage.key(i);
+          if (!bjSyncIsDataKey(k)) { continue; }
+          var v = window.localStorage.getItem(k);
+          if (v !== null) { data[k] = v; }
+        }
+      } catch (e) {}
+      return data;
+    }
+
+    function bjSyncCount(data) {
+      var n = 0;
+      for (var k in data) { if (Object.prototype.hasOwnProperty.call(data, k)) { n += 1; } }
+      return n;
+    }
+
+    function bjSyncSameData(a, b) {
+      var ka = [];
+      var kb = [];
+      var k;
+      for (k in a) { if (Object.prototype.hasOwnProperty.call(a, k)) { ka.push(k); } }
+      for (k in b) { if (Object.prototype.hasOwnProperty.call(b, k)) { kb.push(k); } }
+      if (ka.length !== kb.length) { return false; }
+      for (var i = 0; i < ka.length; i++) {
+        if (typeof b[ka[i]] === 'undefined') { return false; }
+        if (String(a[ka[i]]) !== String(b[ka[i]])) { return false; }
+      }
+      return true;
+    }
+
+    function bjSyncRequest(method, payload, onDone) {
+      try {
+        var x = new XMLHttpRequest();
+        x.open(method, FIREBASE_ENDPOINT, true);
+        x.setRequestHeader('Content-Type', 'application/json');
+        x.timeout = 8000;
+        x.onreadystatechange = function () {
+          if (x.readyState !== 4) { return; }
+          var ok = (x.status >= 200 && x.status < 300);
+          var parsed = null;
+          if (ok && x.responseText) { try { parsed = JSON.parse(x.responseText); } catch (e) {} }
+          if (onDone) { try { onDone(ok, parsed); } catch (e) {} }
+        };
+        x.onerror = function () {};
+        x.ontimeout = function () {};
+        x.send(payload === null ? null : JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function bjSyncNextTs() {
+      var prev = parseInt(lsGet(BJ_SYNC_TS_KEY) || '0', 10) || 0;
+      var now = Date.now();
+      return now > prev ? now : prev + 1;
+    }
+
+    function bjSyncPush() {
+      var ts = bjSyncNextTs();
+      try { window.localStorage.setItem(BJ_SYNC_TS_KEY, String(ts)); } catch (e) {}
+      bjSyncRequest('PUT', { updatedAt: ts, data: bjSyncReadLocal() }, null);
+    }
+
+    // lsSet()으로 bj_* 값이 바뀔 때마다 호출: updatedAt 기록 후 1.5초 디바운스로 전체 스냅샷 PUT
+    function bjSyncOnLocalSet(key) {
+      if (bjSyncApplying) { return; }
+      if (!bjSyncIsDataKey(key)) { return; }
+      try { window.localStorage.setItem(BJ_SYNC_TS_KEY, String(bjSyncNextTs())); } catch (e) {}
+      if (bjSyncTimer) { clearTimeout(bjSyncTimer); }
+      bjSyncTimer = setTimeout(function () { bjSyncTimer = null; bjSyncPush(); }, BJ_SYNC_DEBOUNCE_MS);
+    }
+
+    function bjSyncApplyCloud(cloudData) {
+      bjSyncApplying = true;
+      try {
+        var local = bjSyncReadLocal();
+        for (var lk in local) {
+          if (Object.prototype.hasOwnProperty.call(local, lk) && !Object.prototype.hasOwnProperty.call(cloudData, lk)) {
+            try { window.localStorage.removeItem(lk); } catch (e) {}
+          }
+        }
+        for (var k in cloudData) {
+          if (!Object.prototype.hasOwnProperty.call(cloudData, k) || !bjSyncIsDataKey(k)) { continue; }
+          try { window.localStorage.setItem(k, String(cloudData[k])); } catch (e) {}
+        }
+      } catch (e) {}
+      bjSyncApplying = false;
+    }
+
+    // 페이지 로드 시: cloud.updatedAt 확인 → 구름이 새로우면 로컬에 반영·UI 갱신(새로고침),
+    // 로컬에만 기록이 있으면 Firebase로 업로드. 실패(오프라인 등)는 조용히 무시.
+    function bjSyncOnLoad() {
+      bjSyncRequest('GET', null, function (ok, cloud) {
+        if (!ok) { return; }
+        var localData = bjSyncReadLocal();
+        var localCount = bjSyncCount(localData);
+        var localTs = parseInt(lsGet(BJ_SYNC_TS_KEY) || '0', 10) || 0;
+        var cloudData = null;
+        var cloudTs = 0;
+        if (cloud && typeof cloud === 'object' && cloud.data && typeof cloud.data === 'object') {
+          cloudData = cloud.data;
+          cloudTs = (typeof cloud.updatedAt === 'number') ? cloud.updatedAt : 0;
+        }
+        var cloudCount = cloudData ? bjSyncCount(cloudData) : 0;
+        if (cloudCount > 0 && (localCount === 0 || cloudTs > localTs)) {
+          var changed = !bjSyncSameData(localData, cloudData);
+          bjSyncApplyCloud(cloudData);
+          try { window.localStorage.setItem(BJ_SYNC_TS_KEY, String(cloudTs || Date.now())); } catch (e) {}
+          if (changed) { try { location.reload(); } catch (e) {} }
+        } else if (localCount > 0 && (cloudCount === 0 || localTs > cloudTs)) {
+          bjSyncPush();
+        }
+      });
+    }
+
+    bjSyncOnLoad();
+    // ===== FIREBASE_SYNC_END =====
   </script>
 </body>
 </html>
