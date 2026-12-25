@@ -1,0 +1,2590 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="BJ의 보드판" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#FFF9EC" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="apple-touch-icon.png" />
+  <title>BJ의 보드판</title>
+  <style>/*
+     * 컨셉: 포켓몬 도감 & 트레이너 보드
+     * 하루 10문제(한글/수학/영어) + 학습지 체크 완료 시 몬스터볼 +1, 30개 모이면 선물교환권 발급.
+     */
+    :root {
+      --bg: #FFF9EC;
+      --bg-dot: #F2E3C2;
+      --surface: #FFFFFF;
+      --surface-soft: #FFFDF8;
+      --wood: #E9D5B0;
+      --wood-dark: #D0B287;
+      --text: #221D17;
+      --text-muted: #6E6254;
+      --poke-red: #EF4444;
+      --poke-red-dark: #B91C1C;
+      --primary: #FF7A3D;
+      --primary-shadow: #D9571D;
+      --blue: #3B82F6;
+      --blue-shadow: #1D4ED8;
+      --green: #22C55E;
+      --green-shadow: #15803D;
+      --purple: #8B5CF6;
+      --purple-shadow: #6D28D9;
+      --teal: #14B8A6;
+      --teal-shadow: #0F766E;
+      --yellow: #FACC15;
+      --yellow-shadow: #CA8A04;
+      --border: #EFE0C1;
+      --shadow: 0 6px 16px rgba(92, 67, 32, 0.08);}
+@media (prefers-color-scheme: dark) {
+:root {
+        --bg: #18171C;
+        --bg-dot: #26242D;
+        --surface: #232229;
+        --surface-soft: #2C2A33;
+        --wood: #443E32;
+        --wood-dark: #695F4B;
+        --text: #F8FAFC;
+        --text-muted: #B4B7C5;
+        --border: #3B3945;
+        --shadow: 0 6px 18px rgba(0, 0, 0, 0.35);}
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; touch-action: manipulation;}
+html, body {
+      margin: 0; padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      overscroll-behavior-x: none;
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--bg-dot) 1.5px, transparent 1.5px);
+      background-size: 20px 20px;
+      color: var(--text);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;}
+.app-shell {
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: calc(20px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;}
+    .app-shell > * + * { margin-top: 12px; }
+/* 상단 트레이너 바 */
+    .top-bar {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;}
+    .top-bar > * + * { margin-left: 10px; }
+.brand { display: flex; align-items: center;}
+    .brand > * + * { margin-left: 10px; }
+.pokeball-svg { width: 38px; height: 38px; flex-shrink: 0;}
+.brand-title { font-family: 'Jua', sans-serif; font-size: 22px; line-height: 1.15; margin: 0;}
+.brand-sub { font-size: 13px; color: var(--text-muted); margin-top: 2px;}
+.reward-pills { display: flex; align-items: center;  flex-wrap: wrap;}
+    .reward-pills > * + * { margin-left: 6px; }
+.pill {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-family: 'Jua', sans-serif;
+      font-size: 15px;
+      cursor: pointer;}
+    .pill > * + * { margin-left: 5px; }
+.pill-gift { background: #FEF3C7; border-color: #F59E0B; color: #92400E;}
+@media (prefers-color-scheme: dark) {
+.pill-gift { background: #3B2B14; border-color: #B45309; color: #FCD34D;}
+}
+/* 상단 이동 탭 (6개: 3열 2줄 또는 가로 스크롤 대신 깔끔한 3x2 / 6열) */
+    .subject-tabs {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      grid-gap: 5px; gap: 5px;
+      min-width: 0;}
+@media (max-width: 520px) {
+.subject-tabs { grid-template-columns: repeat(3, 1fr); grid-gap: 6px; gap: 6px;}
+}
+.subj-btn {
+      min-height: 64px;
+      border: 3px solid var(--border);
+      border-bottom-width: 5px;
+      border-radius: 18px;
+      background: var(--surface);
+      color: var(--text);
+      font-family: 'Jua', sans-serif;
+      font-size: 15px;
+      padding: 6px 2px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;}
+    .subj-btn > * + * { margin-top: 2px; }
+.subj-btn .subj-emoji { font-size: 22px; line-height: 1;}
+.subj-btn.active[data-subj="home"] { background: var(--yellow); border-color: var(--yellow-shadow); color: #221D17;}
+.subj-btn.active[data-subj="hangul"] { background: var(--primary); border-color: var(--primary-shadow); color: #FFF;}
+.subj-btn.active[data-subj="math"] { background: var(--blue); border-color: var(--blue-shadow); color: #FFF;}
+.subj-btn.active[data-subj="english"] { background: var(--purple); border-color: var(--purple-shadow); color: #FFF;}
+.subj-btn.active[data-subj="sheet"] { background: var(--teal); border-color: var(--teal-shadow); color: #FFF;}
+.subj-btn.active[data-subj="game"] { background: var(--green); border-color: var(--green-shadow); color: #FFF;}
+/* 홈 화면 */
+    .home-top-grid { display: grid; grid-template-columns: 1fr; grid-gap: 10px; gap: 10px;}
+@media (min-width: 640px) {
+.home-top-grid { grid-template-columns: 1fr 1fr;}
+}
+.attend-card, .sched-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;}
+    .attend-card > * + * { margin-top: 10px; }
+    .sched-card > * + * { margin-top: 10px; }
+.attend-week { display: grid; grid-template-columns: repeat(7, 1fr); grid-gap: 5px; gap: 5px;}
+.attend-day {
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      padding: 6px 2px;
+      text-align: center;
+      font-family: 'Jua', sans-serif;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;}
+    .attend-day > * + * { margin-top: 2px; }
+.attend-day.today { border-color: var(--poke-red); background: #FEF2F2;}
+@media (prefers-color-scheme: dark) {
+.attend-day.today { background: #3B1D22;}
+}
+.attend-btn {
+      min-height: 44px;
+      width: 100%;
+      border: none;
+      border-radius: 15px;
+      background: var(--poke-red);
+      border-bottom: 4px solid var(--poke-red-dark);
+      color: #FFF;
+      font-family: 'Jua', sans-serif;
+      font-size: 16px;
+      cursor: pointer;}
+.attend-btn.checked { background: var(--green); border-bottom-color: var(--green-shadow);}
+.sched-today-box {
+      background: var(--surface-soft);
+      border: 2px dashed var(--blue);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;}
+    .sched-today-box > * + * { margin-left: 8px; }
+.sched-week-row { display: grid; grid-template-columns: repeat(7, 1fr); grid-gap: 4px; gap: 4px;}
+.sched-day-btn {
+      min-height: 44px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: 'Jua', sans-serif;
+      font-size: 13px;
+      padding: 4px 2px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;}
+    .sched-day-btn > * + * { margin-top: 2px; }
+.sched-day-btn.active { border-color: var(--blue); background: #EFF6FF; color: var(--blue);}
+@media (prefers-color-scheme: dark) {
+.sched-day-btn.active { background: #1E293B;}
+}
+/* 오늘 올클리어 게이지 */
+    .daily-goal-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;}
+    .daily-goal-card > * + * { margin-top: 8px; }
+.goal-checks {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-gap: 6px; gap: 6px;}
+.goal-chip {
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      padding: 6px 4px;
+      text-align: center;
+      font-family: 'Jua', sans-serif;
+      font-size: 13px;}
+.goal-chip.done {
+      background: #ECFDF5;
+      border-color: var(--green);
+      color: #15803D;}
+@media (prefers-color-scheme: dark) {
+.goal-chip.done { background: #143322; color: #86EFAC;}
+}
+/* 홈 2열 카드 */
+    .home-grid { display: grid; grid-template-columns: repeat(2, 1fr); grid-gap: 10px; gap: 10px;}
+.home-card {
+      min-height: 124px;
+      border-radius: 24px;
+      border: 3px solid var(--border);
+      border-bottom-width: 6px;
+      background: var(--surface);
+      color: var(--text);
+      padding: 14px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: var(--shadow);}
+    .home-card > * + * { margin-top: 5px; }
+.home-card:active { transform: translateY(3px); border-bottom-width: 3px;}
+.home-card .hc-emoji { font-size: 38px; line-height: 1;}
+.home-card .hc-title { font-family: 'Jua', sans-serif; font-size: 22px; line-height: 1.1;}
+.home-card .hc-desc { font-size: 13px; color: var(--text-muted);}
+.hc-done-badge {
+      display: none;
+      margin-top: 2px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--green);
+      color: #FFF;
+      font-family: 'Jua', sans-serif;
+      font-size: 12px;}
+.home-card.mission-done .hc-done-badge { display: inline-block;}
+.home-card[data-subj="hangul"] { border-color: #FFC6A8; background: #FFF5EE;}
+.home-card[data-subj="math"] { border-color: #B6DCFF; background: #F0F8FF;}
+.home-card[data-subj="english"] { border-color: #D7C4FF; background: #F6F1FF;}
+.home-card[data-subj="sheet"] { border-color: #99E2D8; background: #EFFBF9;}
+.home-card[data-subj="game"] { border-color: #AEEAC8; background: #EFFBF4; grid-column: span 2; min-height: 92px; flex-direction: row;}
+    .home-card[data-subj="game"] > * + * { margin-left: 14px; margin-top: 0; }
+.home-card[data-game-pick="neon"] { border-color: #93C5FD; background: #EFF6FF;}
+.home-card[data-game-pick="memory"] { border-color: #FDE047; background: #FEFCE8;}
+.home-card[data-game-pick="catch"] { border-color: #FCA5A5; background: #FEF2F2;}
+.home-card[data-game-pick="puzzle"] { border-color: #C4B5FD; background: #F5F3FF;}
+@media (prefers-color-scheme: dark) {
+.home-card[data-subj="hangul"] { border-color: #7A4326; background: #30231B;}
+.home-card[data-subj="math"] { border-color: #27537A; background: #1D2834;}
+.home-card[data-subj="english"] { border-color: #533B82; background: #262033;}
+.home-card[data-subj="sheet"] { border-color: #1F635A; background: #1A2D2B;}
+.home-card[data-subj="game"] { border-color: #276B45; background: #1D2D24;}
+.home-card[data-game-pick="neon"] { border-color: #27537A; background: #1D2834;}
+.home-card[data-game-pick="memory"] { border-color: #786518; background: #2E2918;}
+.home-card[data-game-pick="catch"] { border-color: #7F2D2D; background: #331D20;}
+.home-card[data-game-pick="puzzle"] { border-color: #533B82; background: #262033;}
+}
+.dex-banner {
+      background: linear-gradient(135deg, #EF4444, #F97316);
+      color: #FFF;
+      border-radius: 22px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      border: none;
+      border-bottom: 5px solid #B91C1C;
+      width: 100%;
+      text-align: left;
+      font-family: inherit;}
+    .dex-banner > * + * { margin-left: 12px; }
+/* 미션 바 & 공통 카드 */
+    .mission-bar {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'Jua', sans-serif;
+      font-size: 15px;}
+    .mission-bar > * + * { margin-left: 10px; }
+.mission-bar.done { background: #ECFDF5; border-color: var(--green); color: #15803D;}
+@media (prefers-color-scheme: dark) {
+.mission-bar.done { background: #143322; color: #86EFAC;}
+}
+.sub-tabs { display: grid; grid-template-columns: repeat(3, 1fr); grid-gap: 8px; gap: 8px; min-width: 0;}
+.sub-tabs.cols-2 { grid-template-columns: repeat(2, 1fr);}
+.sub-btn {
+      min-height: 46px; border: 2px solid var(--border); border-radius: 14px;
+      background: var(--surface-soft); color: var(--text); font-family: 'Jua', sans-serif; font-size: 16px; cursor: pointer;}
+.sub-btn.active { background: var(--yellow); border-color: var(--yellow-shadow); color: #221D17;}
+.panel, .sub-panel { display: none; flex-direction: column;}
+    .panel > * + * { margin-top: 12px; }
+    .sub-panel > * + * { margin-top: 12px; }
+.panel.active, .sub-panel.active { display: flex;}
+.card { background: var(--surface); border: 2px solid var(--border); border-radius: 24px; padding: 16px; box-shadow: var(--shadow);}
+.section-label { font-family: 'Jua', sans-serif; font-size: 16px; color: var(--text-muted); margin: 0 0 10px 0; display: flex; align-items: center; justify-content: space-between;}
+    .section-label > * + * { margin-left: 8px; }
+/* 타입 뱃지 */
+    .type-badge { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-family: 'Jua', sans-serif; font-size: 14px; color: #FFF;}
+.t-electric { background: #EAB308; color: #221D17;}
+.t-fire { background: #EF4444;}
+.t-water { background: #3B82F6;}
+.t-grass { background: #22C55E;}
+.t-normal { background: #8B5CF6;}
+.t-psychic { background: #EC4899;}
+/* 한글 */
+    .stage-box { background: var(--surface-soft); border: 3px dashed var(--wood-dark); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; align-items: center;  text-align: center;}
+    .stage-box > * + * { margin-top: 12px; }
+.combine-row { display: flex; align-items: center; justify-content: center;  flex-wrap: wrap;}
+    .combine-row > * + * { margin-left: 10px; }
+.mini-slot { width: 52px; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-family: 'Jua', sans-serif; font-size: 26px; color: #FFF;}
+.slot-c { background: var(--blue);}
+.slot-v { background: var(--poke-red);}
+.op-sign { font-family: 'Jua', sans-serif; font-size: 24px; color: var(--text-muted);}
+.result-syllable { min-width: 90px; height: 90px; padding: 0 16px; border-radius: 24px; background: var(--yellow); border: 3px solid var(--yellow-shadow); box-shadow: 0 5px 0 var(--yellow-shadow); display: flex; align-items: center; justify-content: center; font-family: 'Jua', sans-serif; font-size: 52px; color: #221D17; cursor: pointer;}
+.word-preview { display: flex; align-items: center;  background: var(--surface); border: 2px solid var(--border); border-radius: 16px; padding: 8px 16px; font-family: 'Jua', sans-serif; font-size: 20px;}
+    .word-preview > * + * { margin-left: 10px; }
+.speak-btn { min-height: 44px; padding: 8px 16px; border-radius: 999px; border: none; background: var(--green); border-bottom: 4px solid var(--green-shadow); color: #FFF; font-family: 'Jua', sans-serif; font-size: 16px; cursor: pointer; display: inline-flex; align-items: center;}
+    .speak-btn > * + * { margin-left: 6px; }
+.picker-columns { display: grid; grid-template-columns: 1fr; grid-gap: 12px; gap: 12px;}
+@media (min-width: 640px) {
+.picker-columns { grid-template-columns: 1fr 1fr;}
+}
+.tile-grid { display: grid; grid-template-columns: repeat(5, 1fr); grid-gap: 8px; gap: 8px;}
+.jamo-tile { min-height: 48px; border-radius: 14px; border: 2px solid var(--border); border-bottom-width: 4px; background: var(--surface-soft); color: var(--text); font-family: 'Jua', sans-serif; font-size: 23px; cursor: pointer;}
+.jamo-tile.selected-c { background: var(--blue); border-color: var(--blue-shadow); color: #FFF;}
+.jamo-tile.selected-v { background: var(--poke-red); border-color: var(--poke-red-dark); color: #FFF;}
+/* 공통 퀴즈 */
+    .quiz-stage { display: flex; flex-direction: column; align-items: center;  text-align: center; padding: 4px 0;}
+    .quiz-stage > * + * { margin-top: 14px; }
+.poke-quiz-badge { width: 112px; height: 112px; border-radius: 32px; background: var(--surface-soft); border: 3px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center;}
+    .poke-quiz-badge > * + * { margin-top: 4px; }
+.quiz-word-slots { display: flex; align-items: center; justify-content: center;  flex-wrap: wrap;}
+    .quiz-word-slots > * + * { margin-left: 8px; }
+.char-box { min-width: 58px; height: 64px; padding: 0 10px; border-radius: 18px; background: var(--surface-soft); border: 3px solid var(--wood-dark); display: flex; align-items: center; justify-content: center; font-family: 'Jua', sans-serif; font-size: 32px;}
+.char-box.blank { background: #FEF3C7; border-color: var(--poke-red); border-style: dashed; color: var(--poke-red);}
+@media (prefers-color-scheme: dark) {
+.char-box.blank { background: #3D2B1E;}
+}
+.quiz-options { display: grid; grid-template-columns: repeat(2, 1fr); grid-gap: 10px; gap: 10px; width: 100%; max-width: 420px;}
+.opt-btn { min-height: 64px; border-radius: 20px; border: 2px solid var(--border); border-bottom-width: 5px; background: var(--surface-soft); color: var(--text); font-family: 'Jua', sans-serif; font-size: 28px; cursor: pointer;}
+.opt-btn.correct { background: var(--green); border-color: var(--green-shadow); color: #FFF;}
+.opt-btn.wrong { background: #EF4444; border-color: #B91C1C; color: #FFF; animation: shake 0.32s ease;}
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.quiz-feedback { min-height: 26px; font-family: 'Jua', sans-serif; font-size: 18px; color: var(--poke-red);}
+/* 따라 쓰기 */
+    .trace-chars { display: flex;  overflow-x: auto; padding-bottom: 6px; min-width: 0;}
+    .trace-chars > * + * { margin-left: 8px; }
+.trace-chip { min-width: 48px; height: 48px; flex-shrink: 0; border-radius: 14px; border: 2px solid var(--border); border-bottom-width: 4px; background: var(--surface-soft); color: var(--text); font-family: 'Jua', sans-serif; font-size: 22px; cursor: pointer;}
+.trace-chip.active { background: var(--blue); border-color: var(--blue-shadow); color: #FFF;}
+.trace-chip.done::after { content: "✅"; font-size: 10px; position: relative; top: -10px;}
+.canvas-wrap { position: relative; width: 100%; max-width: 340px; margin: 0 auto; background: var(--surface-soft); border: 3px solid var(--wood-dark); border-radius: 24px; overflow: hidden; touch-action: none;}
+.trace-guide { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; font-family: 'Jua', sans-serif; font-size: 200px; color: rgba(130, 115, 95, 0.18); pointer-events: none;}
+.guide-lines { position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; background-image: linear-gradient(to right, transparent 49.5%, rgba(160, 140, 110, 0.2) 49.5%, rgba(160, 140, 110, 0.2) 50.5%, transparent 50.5%), linear-gradient(to bottom, transparent 49.5%, rgba(160, 140, 110, 0.2) 49.5%, rgba(160, 140, 110, 0.2) 50.5%, transparent 50.5%);}
+#traceCanvas { position: relative; width: 100%; height: 100%; display: block; z-index: 2; cursor: crosshair;}
+.trace-tools { display: flex; align-items: center; justify-content: center;  flex-wrap: wrap; margin-top: 12px;}
+    .trace-tools > * + * { margin-left: 10px; }
+.color-dot { width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--surface); box-shadow: 0 0 0 2px var(--border); cursor: pointer;}
+.color-dot.active { box-shadow: 0 0 0 3px var(--text); transform: scale(1.08);}
+.action-btn { min-height: 46px; padding: 8px 16px; border-radius: 16px; border: 2px solid var(--border); border-bottom-width: 4px; background: var(--surface-soft); color: var(--text); font-family: 'Jua', sans-serif; font-size: 16px; cursor: pointer;}
+.action-btn.primary { background: var(--poke-red); border-color: var(--poke-red-dark); color: #FFF;}
+/* 구몬 진도표 */
+    .kumon-stage-box { display: flex; flex-direction: column;}
+    .kumon-stage-box > * + * { margin-top: 10px; }
+.kumon-level-head { display: flex; align-items: center; justify-content: space-between; font-family: 'Jua', sans-serif; font-size: 17px; padding: 6px 10px; border-radius: 12px; background: var(--surface-soft); border: 2px solid var(--border);}
+.kumon-grid { display: grid; grid-template-columns: repeat(2, 1fr); grid-gap: 8px; gap: 8px;}
+.kumon-node { min-height: 76px; border-radius: 18px; border: 2px solid var(--border); border-bottom-width: 5px; background: var(--surface-soft); color: var(--text); padding: 10px; text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between;}
+    .kumon-node > * + * { margin-top: 4px; }
+.kumon-node.active { border-color: var(--blue); background: #EFF6FF;}
+@media (prefers-color-scheme: dark) {
+.kumon-node.active { background: #1E293B;}
+}
+.kn-code { font-family: 'Jua', sans-serif; font-size: 13px; color: var(--blue); display: flex; justify-content: space-between; align-items: center;}
+.kn-title { font-family: 'Jua', sans-serif; font-size: 16px; line-height: 1.2;}
+.kn-sub { font-size: 12px; color: var(--text-muted);}
+.seq-row { display: flex; align-items: center; justify-content: center;  flex-wrap: wrap; background: var(--surface-soft); border: 2px solid var(--border); border-radius: 20px; padding: 14px 10px; width: 100%;}
+    .seq-row > * + * { margin-left: 8px; }
+.math-op { font-family: 'Jua', sans-serif; font-size: 32px; color: var(--blue);}
+/* 영어 */
+    .abc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); grid-gap: 8px; gap: 8px;}
+.abc-tile { min-height: 50px; border-radius: 14px; border: 2px solid var(--border); border-bottom-width: 4px; background: var(--surface-soft); color: var(--text); font-family: 'Jua', sans-serif; font-size: 20px; cursor: pointer;}
+.abc-tile.active { background: var(--purple); border-color: var(--purple-shadow); color: #FFF;}
+.eng-stage { background: var(--surface-soft); border: 3px dashed var(--purple); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; align-items: center;  text-align: center;}
+    .eng-stage > * + * { margin-top: 8px; }
+.eng-big-letter { font-family: 'Jua', sans-serif; font-size: 48px; color: var(--purple); line-height: 1;}
+/* 학습지 체크 탭 */
+    .sheet-list { display: flex; flex-direction: column;}
+    .sheet-list > * + * { margin-top: 10px; }
+.sheet-item {
+      min-height: 68px;
+      border-radius: 20px;
+      border: 2px solid var(--border);
+      border-bottom-width: 5px;
+      background: var(--surface-soft);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      color: var(--text);
+      font-family: inherit;}
+    .sheet-item > * + * { margin-left: 12px; }
+.sheet-item.done {
+      background: #ECFDF5;
+      border-color: var(--green);}
+@media (prefers-color-scheme: dark) {
+.sheet-item.done { background: #143322;}
+}
+.sheet-check {
+      width: 34px; height: 34px; border-radius: 12px;
+      border: 3px solid var(--wood-dark);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; flex-shrink: 0; background: var(--surface);}
+.sheet-item.done .sheet-check {
+      background: var(--green);
+      border-color: var(--green-shadow);
+      color: #FFF;}
+/* 게임 카드 & 미니게임 */
+    .game-card { background: #141824; color: #FFFFFF; border: 3px solid #3B82F6; border-radius: 26px; padding: 24px 18px; text-align: center; display: flex; flex-direction: column; align-items: center;  box-shadow: 0 10px 24px rgba(20, 24, 36, 0.25);}
+    .game-card > * + * { margin-top: 14px; }
+.game-launch-btn { display: inline-flex; align-items: center; justify-content: center;  width: 100%; max-width: 320px; min-height: 58px; border-radius: 20px; background: #00D4FF; border-bottom: 5px solid #0095B8; color: #0B1020; font-family: 'Jua', sans-serif; font-size: 20px; text-decoration: none;}
+    .game-launch-btn > * + * { margin-left: 8px; }
+.game-sub-tabs { display: grid; grid-template-columns: repeat(4, 1fr); grid-gap: 6px; gap: 6px; min-width: 0;}
+@media (max-width: 480px) {
+.game-sub-tabs { grid-template-columns: repeat(2, 1fr);}
+}
+.game-sub-btn {
+      min-height: 46px; border: 2px solid var(--border); border-radius: 14px;
+      background: var(--surface-soft); color: var(--text); font-family: 'Jua', sans-serif; font-size: 14px; cursor: pointer; padding: 4px 6px;}
+.game-sub-btn.active { background: var(--green); border-color: var(--green-shadow); color: #FFF;}
+.game-sub-panel { display: none; flex-direction: column;}
+    .game-sub-panel > * + * { margin-top: 12px; }
+.game-sub-panel.active { display: flex;}
+.mem-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-gap: 8px; gap: 8px; max-width: 340px; margin: 0 auto; width: 100%;}
+.mem-card { min-width: 0; min-height: 0; overflow: hidden;
+      border-radius: 16px; border: 2px solid var(--border); border-bottom-width: 5px;
+      background: #FEF2F2; font-size: 28px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      font-family: 'Jua', sans-serif; padding: 6px;}
+.mem-card svg, .catch-hole svg { width: 88%; height: 88%; max-width: 60px; max-height: 60px; display: block; pointer-events: none;}
+.mem-card.flipped, .mem-card.matched { background: var(--surface); border-color: var(--yellow-shadow);}
+.mem-card.matched { background: #ECFDF5; border-color: var(--green);}
+@media (prefers-color-scheme: dark) {
+.mem-card { background: #3B1D22;}
+.mem-card.matched { background: #143322;}
+}
+.catch-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-gap: 10px; gap: 10px; max-width: 320px; margin: 0 auto; width: 100%;}
+.catch-hole { min-width: 0; min-height: 0; overflow: hidden;
+      border-radius: 20px; border: 3px solid #AEEAC8; background: #EFFBF4;
+      font-size: 36px; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 8px;}
+@media (prefers-color-scheme: dark) {
+.catch-hole { border-color: #276B45; background: #1D2D24;}
+}
+.puzzle-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-gap: 8px; gap: 8px; max-width: 290px; margin: 0 auto; width: 100%;}
+.puzzle-tile { min-width: 0; min-height: 0; overflow: hidden;
+      border-radius: 18px; border: 2px solid var(--blue-shadow); border-bottom-width: 5px;
+      background: var(--blue); color: #FFF; font-family: 'Jua', sans-serif; font-size: 30px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;}
+.puzzle-tile.empty { background: var(--surface-soft); border: 2px dashed var(--border); cursor: default;}
+/* 모달 */
+    .modal-backdrop { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(0, 0, 0, 0.52); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50;}
+.modal-backdrop.open { display: flex;}
+.modal-card { background: var(--surface); border: 4px solid var(--yellow); border-radius: 28px; padding: 22px 18px; max-width: 380px; width: 100%; max-height: 82vh; overflow-y: auto; text-align: center; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);}
+.dex-grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-gap: 8px; gap: 8px; margin: 12px 0 16px;}
+.dex-slot { background: var(--surface-soft); border: 2px solid var(--border); border-radius: 16px; padding: 10px 4px; display: flex; flex-direction: column; align-items: center;  font-family: 'Jua', sans-serif; font-size: 13px;}
+    .dex-slot > * + * { margin-top: 4px; }
+.dex-slot.locked { opacity: 0.4;}
+
+    /* ===== iOS 12 Safari 호환 보완 & 네온 스트라이커 내장 ===== */
+    .btn-row { display: flex; }
+    .btn-row > * + * { margin-left: 8px; }
+    .sheet-item-left { display: flex; align-items: center; }
+    .sheet-item-left > * + * { margin-left: 12px; }
+
+    /* 정사각형 비율 (aspect-ratio 미지원 iOS 12용 ::before 패딩 기법) */
+    .canvas-wrap::before { content: ""; display: block; padding-top: 100%; }
+    .mem-card::before, .catch-hole::before, .puzzle-tile::before { content: ""; display: block; padding-top: 100%; }
+    .tile-inner { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+    .mem-card { position: relative; display: block; padding: 0; }
+    .mem-card .tile-inner { padding: 6px; font-size: 28px; }
+    .catch-hole { position: relative; display: block; padding: 0; }
+    .catch-hole .tile-inner { padding: 8px; font-size: 36px; }
+    .puzzle-tile { position: relative; display: block; padding: 0; }
+    .puzzle-tile .tile-inner { font-size: 30px; }
+
+    /* 네온 스트라이커 */
+    .neon-head { display: flex; align-items: center; justify-content: center; }
+    .neon-head > * + * { margin-left: 10px; }
+    .neon-head-text { text-align: left; }
+    .neon-console-icon { width: 66px; height: 66px; flex-shrink: 0; display: block; }
+    .neon-title { font-family: 'Jua', sans-serif; font-size: 26px; color: #00D4FF; }
+    .neon-sub { font-size: 14px; color: #CBD5E1; margin-top: 4px; }
+    .neon-hud { display: flex; align-items: center; justify-content: space-around; width: 100%; max-width: 340px; font-family: 'Jua', sans-serif; font-size: 18px; color: #FFFFFF; }
+    .neon-stage { position: relative; width: 100%; max-width: 340px; margin: 0 auto; border: 3px solid #00D4FF; border-radius: 20px; overflow: hidden; background: #070B1A; touch-action: none; -webkit-user-select: none; user-select: none; }
+    #neonCanvas { display: block; width: 100%; height: auto; touch-action: none; }
+    .neon-overlay { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 18px; text-align: center; background: rgba(7, 11, 26, 0.8); }
+    .neon-overlay.hidden { display: none; }
+    .neon-overlay-title { font-family: 'Jua', sans-serif; font-size: 24px; color: #00D4FF; }
+    .neon-overlay-desc { font-size: 15px; color: #E2E8F0; line-height: 1.5; margin-top: 8px; }
+    .neon-launch-btn { margin-top: 16px; border-top: none; border-left: none; border-right: none; cursor: pointer; }
+    .neon-hint { font-size: 13px; color: #94A3B8; }
+
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <svg class="pokeball-svg" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="46" fill="#FFFFFF" stroke="#221D17" stroke-width="6"/>
+          <path d="M4,50 A46,46 0 0,1 96,50 Z" fill="#EF4444" stroke="#221D17" stroke-width="6"/>
+          <line x1="4" y1="50" x2="96" y2="50" stroke="#221D17" stroke-width="7"/>
+          <circle cx="50" cy="50" r="15" fill="#FFFFFF" stroke="#221D17" stroke-width="6"/>
+          <circle cx="50" cy="50" r="6" fill="#FACC15"/>
+        </svg>
+        <div>
+          <h1 class="brand-title">BJ의 보드판</h1>
+          <div class="brand-sub">오늘 공부+학습지 완료 → 🔴 +1 (30개 = 🎁)</div>
+        </div>
+      </div>
+      <div class="reward-pills">
+        <div class="pill" id="todayDatePill">📅 12월 21일 (월)</div>
+        <div class="pill" title="모은 몬스터볼">🔴 <span id="ballCount">0</span>/30</div>
+        <button class="pill pill-gift" id="openGiftBtn" type="button">🎁 교환권 <span id="giftCount">0</span></button>
+      </div>
+    </header>
+
+    <!-- 상단 이동 탭 (6개) -->
+    <nav class="subject-tabs" role="tablist">
+      <button class="subj-btn active" data-subj="home" role="tab" aria-selected="true"><span class="subj-emoji">🏠</span><span>홈</span></button>
+      <button class="subj-btn" data-subj="hangul" role="tab" aria-selected="false"><span class="subj-emoji">🔤</span><span>한글</span></button>
+      <button class="subj-btn" data-subj="math" role="tab" aria-selected="false"><span class="subj-emoji">🔢</span><span>수학</span></button>
+      <button class="subj-btn" data-subj="english" role="tab" aria-selected="false"><span class="subj-emoji">🅰️</span><span>영어</span></button>
+      <button class="subj-btn" data-subj="sheet" role="tab" aria-selected="false"><span class="subj-emoji">📝</span><span>학습지</span></button>
+      <button class="subj-btn" data-subj="game" role="tab" aria-selected="false"><span class="subj-emoji">🎮</span><span>게임</span></button>
+    </nav>
+
+    <!-- 0. 홈 화면 -->
+    <section id="panel-home" class="panel active">
+      <div class="home-top-grid">
+        <div class="attend-card">
+          <div class="section-label" style="margin-bottom:0;">
+            <span>📅 오늘의 출석체크</span>
+            <span id="attendStreak" style="font-size:13px;">이번 주 0일</span>
+          </div>
+          <div class="attend-week" id="attendWeek"></div>
+          <button class="attend-btn" id="attendBtn" type="button">오늘 출석 도장 찍기! ✅</button>
+        </div>
+
+        <div class="sched-card">
+          <div class="section-label" style="margin-bottom:0;">
+            <span>🗓️ BJ의 스케줄</span>
+            <span id="schedDayLabel" style="font-size:13px;">오늘</span>
+          </div>
+          <div class="sched-today-box">
+            <div>
+              <div style="font-size:12px; color:var(--text-muted);" id="schedSubLabel">오늘 할 일</div>
+              <div style="font-family:'Jua',sans-serif; font-size:21px; margin-top:2px;" id="schedMainText">줄넘기</div>
+            </div>
+            <div style="font-size:32px; line-height:1;" id="schedEmoji">🪢</div>
+          </div>
+          <div class="sched-week-row" id="schedWeekRow"></div>
+        </div>
+      </div>
+
+      <!-- 오늘 몬스터볼 미션 현황 -->
+      <div class="daily-goal-card">
+        <div class="section-label" style="margin-bottom:0;">
+          <span>🔴 오늘의 몬스터볼 미션 (4개 다 하면 +1 🔴!)</span>
+          <span id="dailyBallStatus" style="font-size:13px; color:var(--poke-red);">진행 중</span>
+        </div>
+        <div class="goal-checks">
+          <div class="goal-chip" id="gcHangul">🔤 한글 0/10</div>
+          <div class="goal-chip" id="gcMath">🔢 수학 0/10</div>
+          <div class="goal-chip" id="gcEnglish">🅰️ 영어 0/10</div>
+          <div class="goal-chip" id="gcSheet">📝 학습지 0/3</div>
+        </div>
+      </div>
+
+      <div class="home-grid">
+        <button class="home-card" id="homeCardHangul" data-subj="hangul" type="button">
+          <span class="hc-emoji">🔤</span>
+          <span class="hc-title">한글</span>
+          <span class="hc-desc" id="homeHangulDesc">오늘 미션 0 / 10</span>
+          <span class="hc-done-badge">오늘 미션 성공! ✅</span>
+        </button>
+        <button class="home-card" id="homeCardMath" data-subj="math" type="button">
+          <span class="hc-emoji">🔢</span>
+          <span class="hc-title">수학</span>
+          <span class="hc-desc" id="homeMathDesc">오늘 미션 0 / 10</span>
+          <span class="hc-done-badge">오늘 미션 성공! ✅</span>
+        </button>
+        <button class="home-card" id="homeCardEnglish" data-subj="english" type="button">
+          <span class="hc-emoji">🅰️</span>
+          <span class="hc-title">영어</span>
+          <span class="hc-desc" id="homeEnglishDesc">오늘 미션 0 / 10</span>
+          <span class="hc-done-badge">오늘 미션 성공! ✅</span>
+        </button>
+        <button class="home-card" id="homeCardSheet" data-subj="sheet" type="button">
+          <span class="hc-emoji">📝</span>
+          <span class="hc-title">학습지</span>
+          <span class="hc-desc" id="homeSheetDesc">오늘 체크 0 / 3</span>
+          <span class="hc-done-badge">학습지 완료! ✅</span>
+        </button>
+        <button class="home-card" data-subj="game" type="button">
+          <span class="hc-emoji">🎮</span>
+          <div style="text-align:left;">
+            <div class="hc-title">게임 놀이터 (4가지)</div>
+            <div class="hc-desc">네온 스트라이커 · 짝꿍 찾기 · 포켓몬 잡기 · 퍼즐</div>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- 1. 한글 패널 -->
+    <section id="panel-hangul" class="panel">
+      <div class="mission-bar" id="hangulMissionBar">
+        <span>🎯 오늘 한글 미션 (10문제)</span>
+        <span id="hangulMissionText">0 / 10</span>
+      </div>
+      <div class="sub-tabs">
+        <button class="sub-btn active" data-sub="blocks">🧩 글자 합치기</button>
+        <button class="sub-btn" data-sub="quiz">⚡ 포켓몬 퀴즈</button>
+        <button class="sub-btn" data-sub="trace">✍️ 따라 쓰기</button>
+      </div>
+
+      <div id="sub-blocks" class="sub-panel active">
+        <div class="card">
+          <div class="stage-box">
+            <div class="combine-row">
+              <div class="mini-slot slot-c" id="curC">ㅍ</div>
+              <span class="op-sign">+</span>
+              <div class="mini-slot slot-v" id="curV">ㅣ</div>
+              <span class="op-sign">=</span>
+              <button class="result-syllable" id="combinedChar" type="button">피</button>
+            </div>
+            <div class="word-preview" id="wordPreview"><span class="pic">⚡</span><span><strong>피</strong>카츄!</span></div>
+            <button class="speak-btn" id="speakBtn" type="button">🔊 소리 들어보기</button>
+          </div>
+        </div>
+        <div class="picker-columns">
+          <div class="card">
+            <h2 class="section-label"><span>1️⃣ 자음 고르기</span><span>파란 블록</span></h2>
+            <div class="tile-grid" id="consonantGrid"></div>
+          </div>
+          <div class="card">
+            <h2 class="section-label"><span>2️⃣ 모음 고르기</span><span>빨간 블록</span></h2>
+            <div class="tile-grid" id="vowelGrid"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="sub-quiz" class="sub-panel">
+        <div class="card">
+          <div class="section-label">
+            <span>포켓몬 이름의 빈칸을 채워요!</span>
+            <span id="quizProgress">0 / 15</span>
+          </div>
+          <div class="quiz-stage">
+            <div class="poke-quiz-badge" id="quizBadge">
+              <div style="font-size:48px; line-height:1;" id="quizPic">⚡</div>
+              <span class="type-badge t-electric" id="quizType">전기</span>
+            </div>
+            <div class="quiz-word-slots" id="quizSlots"></div>
+            <div class="quiz-feedback" id="quizFeedback">어떤 글자가 들어갈까요?</div>
+            <div class="quiz-options" id="quizOptions"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="sub-trace" class="sub-panel">
+        <div class="card">
+          <h2 class="section-label">
+            <span>포켓몬 이름 글자 따라 쓰기</span>
+            <span id="traceDoneCount">0개 완료</span>
+          </h2>
+          <div class="trace-chars" id="traceChars"></div>
+          <div style="height: 10px;"></div>
+          <div class="canvas-wrap">
+            <div class="guide-lines"></div>
+            <div class="trace-guide" id="traceGuide">피</div>
+            <canvas id="traceCanvas" width="360" height="360"></canvas>
+          </div>
+          <div class="quiz-feedback" id="traceMsg" style="text-align:center; margin-top:8px;"></div>
+          <div class="trace-tools">
+            <button class="color-dot active" data-color="#EF4444" style="background:#EF4444" aria-label="빨간색"></button>
+            <button class="color-dot" data-color="#FACC15" style="background:#FACC15" aria-label="노란색"></button>
+            <button class="color-dot" data-color="#3B82F6" style="background:#3B82F6" aria-label="파란색"></button>
+            <button class="color-dot" data-color="#22C55E" style="background:#22C55E" aria-label="초록색"></button>
+            <button class="action-btn" id="clearCanvasBtn" type="button">지우기</button>
+            <button class="action-btn primary" id="finishTraceBtn" type="button">다 썼어요! ✅</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 수학 패널 -->
+    <section id="panel-math" class="panel">
+      <div class="mission-bar" id="mathMissionBar">
+        <span>🎯 오늘 수학 미션 (10문제)</span>
+        <span id="mathMissionText">0 / 10</span>
+      </div>
+      <div class="sub-tabs cols-2">
+        <button class="sub-btn active" data-math-sub="chart">📋 진도표 (3A~A)</button>
+        <button class="sub-btn" data-math-sub="practice">⚡ 문제 풀기</button>
+      </div>
+
+      <div id="math-sub-chart" class="sub-panel active">
+        <div class="card">
+          <div class="section-label">
+            <span>구몬수학 3A부터 차근차근!</span>
+            <span id="mathSolvedCount">완료 0세트</span>
+          </div>
+          <div class="kumon-stage-box" id="kumonChart"></div>
+        </div>
+      </div>
+
+      <div id="math-sub-practice" class="sub-panel">
+        <div class="card">
+          <div class="section-label">
+            <span id="practiceTitle">3A 1~70 · 120까지의 수</span>
+            <span id="practiceStep">1 / 10</span>
+          </div>
+          <div class="quiz-stage">
+            <div class="seq-row" id="mathPromptRow"></div>
+            <div class="quiz-feedback" id="mathFeedback">빈칸에 알맞은 숫자를 골라요!</div>
+            <div class="quiz-options" id="mathOptions"></div>
+            <button class="action-btn" id="backToChartBtn" type="button" style="margin-top:4px;">📋 진도표로 돌아가기</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 영어 패널 -->
+    <section id="panel-english" class="panel">
+      <div class="mission-bar" id="englishMissionBar">
+        <span>🎯 오늘 영어 미션 (10문제)</span>
+        <span id="englishMissionText">0 / 10</span>
+      </div>
+      <div class="card">
+        <div class="eng-stage">
+          <div style="font-size:48px; line-height:1;" id="engPic">⚡</div>
+          <div class="eng-big-letter" id="engLetter">P p</div>
+          <div style="font-family:'Jua',sans-serif; font-size:21px;" id="engWord">Pikachu · 피카츄</div>
+          <button class="speak-btn" id="engSpeakBtn" type="button" style="background:var(--purple); border-color:var(--purple-shadow);">🔊 영어로 들어보기</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2 class="section-label"><span>포켓몬 알파벳 (A~Z)</span></h2>
+        <div class="abc-grid" id="abcGrid"></div>
+      </div>
+      <div class="card">
+        <div class="section-label">
+          <span>포켓몬 영어 퀴즈!</span>
+          <span id="engQuizCount">맞춘 문제 0개</span>
+        </div>
+        <div class="quiz-stage">
+          <div class="poke-quiz-badge">
+            <div style="font-size:46px; line-height:1;" id="engQuizPic">🔥</div>
+            <div style="font-family:'Jua',sans-serif; font-size:15px;" id="engQuizHint">파이리</div>
+          </div>
+          <div class="quiz-feedback" id="engQuizFeedback">영어로 무엇일까요?</div>
+          <div class="quiz-options" id="engQuizOptions"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 학습지 체크 패널 -->
+    <section id="panel-sheet" class="panel">
+      <div class="mission-bar" id="sheetMissionBar">
+        <span>📝 오늘 학습지 체크</span>
+        <span id="sheetMissionText">0 / 3</span>
+      </div>
+      <div class="card">
+        <h2 class="section-label"><span>오늘 집에서 푼 학습지를 체크해요!</span></h2>
+        <div class="sheet-list" id="sheetList"></div>
+      </div>
+    </section>
+
+    <!-- 5. 게임 패널 -->
+    <section id="panel-game" class="panel">
+      <div id="game-sub-menu" class="game-sub-panel active">
+        <div class="home-grid">
+          <button class="home-card" data-game-pick="neon" type="button">
+            <span class="hc-emoji">🕹️</span>
+            <span class="hc-title">네온 스트라이커</span>
+            <span class="hc-desc">신나는 슈팅 게임</span>
+          </button>
+          <button class="home-card" data-game-pick="memory" type="button">
+            <span class="hc-emoji">⚡</span>
+            <span class="hc-title">짝꿍 찾기</span>
+            <span class="hc-desc">카드 뒤집기 기억력</span>
+          </button>
+          <button class="home-card" data-game-pick="catch" type="button">
+            <span class="hc-emoji">🔴</span>
+            <span class="hc-title">포켓몬 잡기</span>
+            <span class="hc-desc">30초 순발력 터치!</span>
+          </button>
+          <button class="home-card" data-game-pick="puzzle" type="button">
+            <span class="hc-emoji">🧩</span>
+            <span class="hc-title">3×3 퍼즐</span>
+            <span class="hc-desc">숫자 순서 맞추기</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="game-sub-neon" class="game-sub-panel">
+        <button class="action-btn" data-game-back type="button" style="align-self:flex-start;">← 다른 게임 고르기</button>
+        <div class="game-card neon-card">
+          <div class="neon-head">
+            <svg class="neon-console-icon" viewBox="0 0 100 100" aria-hidden="true">
+              <rect x="8" y="28" width="84" height="48" rx="16" fill="#1B2440" stroke="#00D4FF" stroke-width="4"/>
+              <rect x="22" y="44" width="7" height="20" rx="3.5" fill="#00D4FF"/>
+              <rect x="15.5" y="50.5" width="20" height="7" rx="3.5" fill="#00D4FF"/>
+              <circle cx="66" cy="46" r="5.5" fill="#FF5FD2"/>
+              <circle cx="77" cy="56" r="5.5" fill="#FFD166"/>
+              <rect x="36" y="60" width="9" height="4.5" rx="2.2" fill="#7CFF6B"/>
+              <rect x="49" y="60" width="9" height="4.5" rx="2.2" fill="#7CFF6B"/>
+              <path d="M30,28 Q34,14 44,22 M70,28 Q66,14 56,22" fill="none" stroke="#7A4DFF" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="30" cy="12" r="5" fill="#FF5FD2"/>
+              <circle cx="70" cy="12" r="5" fill="#7CFF6B"/>
+            </svg>
+            <div class="neon-head-text">
+              <div class="neon-title">네온 스트라이커</div>
+              <div class="neon-sub">오늘 미션 끝냈으면 신나는 슈팅 게임!</div>
+            </div>
+          </div>
+          <div class="neon-hud">
+            <span class="neon-hud-item">⭐ <span id="neonScore">0</span></span>
+            <span class="neon-hud-item">❤️ <span id="neonLives">3</span></span>
+            <span class="neon-hud-item">🏆 <span id="neonBest">0</span></span>
+          </div>
+          <div class="neon-stage" id="neonStage">
+            <canvas id="neonCanvas" width="360" height="520"></canvas>
+            <div class="neon-overlay" id="neonOverlay">
+              <div class="neon-overlay-title" id="neonOverlayTitle">🕹️ 네온 스트라이커</div>
+              <div class="neon-overlay-desc" id="neonOverlayDesc">손가락으로 전투기를 좌우로 움직여요!<br />총알은 자동으로 나가요.</div>
+              <button class="game-launch-btn neon-launch-btn" id="neonOverlayBtn" type="button">게임 시작 🚀</button>
+            </div>
+          </div>
+          <div class="neon-hint">👆 화면을 손가락으로 좌우로 움직이면 전투기가 따라와요!</div>
+        </div>
+      </div>
+
+      <div id="game-sub-memory" class="game-sub-panel">
+        <button class="action-btn" data-game-back type="button" style="align-self:flex-start;">← 다른 게임 고르기</button>
+        <div class="card">
+          <div class="section-label">
+            <span>⚡ 포켓몬 짝꿍 찾기</span>
+            <span id="memMoves">시도 0번</span>
+          </div>
+          <div class="mem-grid" id="memGrid"></div>
+          <div class="quiz-feedback" id="memMsg" style="text-align:center; margin-top:10px;">카드를 뒤집어서 똑같은 포켓몬을 찾아요!</div>
+          <div style="text-align:center; margin-top:8px;">
+            <button class="action-btn primary" id="memResetBtn" type="button">새로 섞기 🔄</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="game-sub-catch" class="game-sub-panel">
+        <button class="action-btn" data-game-back type="button" style="align-self:flex-start;">← 다른 게임 고르기</button>
+        <div class="card">
+          <div class="section-label">
+            <span>🔴 야생 포켓몬 잡기 (30초!)</span>
+            <span id="catchBest">최고 0점</span>
+          </div>
+          <div style="display:flex; justify-content:space-around; font-family:'Jua',sans-serif; font-size:18px; margin-bottom:10px;">
+            <span>⏱️ <span id="catchTime">30</span>초</span>
+            <span>⭐ <span id="catchScore">0</span>점</span>
+          </div>
+          <div class="catch-grid" id="catchGrid"></div>
+          <div style="text-align:center; margin-top:12px;">
+            <button class="action-btn primary" id="catchStartBtn" type="button">게임 시작! 🔴</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="game-sub-puzzle" class="game-sub-panel">
+        <button class="action-btn" data-game-back type="button" style="align-self:flex-start;">← 다른 게임 고르기</button>
+        <div class="card">
+          <div class="section-label">
+            <span>🧩 3×3 숫자 슬라이드 퍼즐</span>
+            <span id="puzzleMoves">이동 0번</span>
+          </div>
+          <div class="puzzle-grid" id="puzzleGrid"></div>
+          <div class="quiz-feedback" id="puzzleMsg" style="text-align:center; margin-top:10px;">빈칸 옆의 숫자를 눌러 1~8 순서대로 맞춰요!</div>
+          <div style="text-align:center; margin-top:8px;">
+            <button class="action-btn primary" id="puzzleResetBtn" type="button">새로 섞기 🔄</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 오늘 미션 성공 모달 -->
+  <div class="modal-backdrop" id="missionModal">
+    <div class="modal-card">
+      <div style="font-size:54px; line-height:1;" id="missionModalEmoji">🎉</div>
+      <h2 style="font-family:'Jua',sans-serif; font-size:26px; margin:10px 0 6px; color:#15803D;" id="missionModalTitle">오늘 미션 성공!</h2>
+      <p style="font-size:15px; color:var(--text-muted); margin:0 0 18px; line-height:1.5;" id="missionModalDesc">와! BJ 오늘 공부를 아주 멋지게 끝냈어요!</p>
+      <div class="btn-row">
+        <button class="action-btn" id="missionHomeBtn" type="button" style="flex:1;">🏠 홈으로</button>
+        <button class="action-btn primary" id="missionMoreBtn" type="button" style="flex:1;">계속하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 포켓몬 도감 모달 -->
+  <div class="modal-backdrop" id="dexModal">
+    <div class="modal-card">
+      <div style="font-size:44px; line-height:1;">📖</div>
+      <h2 style="font-family:'Jua',sans-serif; font-size:24px; margin:8px 0 4px;" id="dexModalTitle">나의 포켓몬 도감</h2>
+      <p style="font-size:14px; color:var(--text-muted); margin:0;" id="dexModalDesc">몬스터볼이 모일수록 새 포켓몬이 열려요!</p>
+      <div class="dex-grid" id="dexGrid"></div>
+      <button class="action-btn primary" id="closeDexBtn" type="button" style="width:100%">닫기</button>
+    </div>
+  </div>
+
+  <!-- 선물교환권 모달 -->
+  <div class="modal-backdrop" id="giftModal">
+    <div class="modal-card">
+      <div style="font-size:52px; line-height:1;">🎁</div>
+      <h2 style="font-family:'Jua',sans-serif; font-size:25px; margin:8px 0 6px;" id="giftModalTitle">선물교환권 보관함</h2>
+      <p style="font-size:14px; color:var(--text-muted); margin:0 0 14px; line-height:1.5;" id="giftModalDesc">몬스터볼 30개를 모으면 선물교환권 1장이 생겨요!</p>
+      <div style="background:var(--surface-soft); border:2px dashed #F59E0B; border-radius:18px; padding:14px; margin-bottom:14px;">
+        <div style="font-family:'Jua',sans-serif; font-size:22px; color:#B45309;">보유 교환권: <span id="giftModalCount">0</span>장</div>
+        <div style="font-size:13px; color:var(--text-muted); margin-top:4px;" id="giftNextHint">다음 교환권까지 몬스터볼 30개 남았어요!</div>
+      </div>
+      <div class="btn-row">
+        <button class="action-btn" id="useGiftBtn" type="button" style="flex:1;">엄마에게 쓰기 🎁</button>
+        <button class="action-btn primary" id="closeGiftBtn" type="button" style="flex:1;">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // iOS 12 Safari(사생활 보호 모드 등)에서 localStorage 접근이 막혀도 앱이 멈추지 않도록 안전 래퍼 사용
+    function lsGet(key) {
+      try { return window.localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function lsSet(key, value) {
+      try { window.localStorage.setItem(key, value); } catch (e) {}
+    }
+
+    const POKEDEX = [
+      { id: 1, name: '피카츄', emoji: '⚡', type: '전기' },
+      { id: 2, name: '파이리', emoji: '🔥', type: '불꽃' },
+      { id: 3, name: '꼬부기', emoji: '💧', type: '물' },
+      { id: 4, name: '이상해씨', emoji: '🌿', type: '풀' },
+      { id: 5, name: '이브이', emoji: '🦊', type: '노말' },
+      { id: 6, name: '잠만보', emoji: '💤', type: '노말' },
+      { id: 7, name: '푸린', emoji: '🎤', type: '페어리' },
+      { id: 8, name: '나옹', emoji: '🪙', type: '노말' },
+      { id: 9, name: '팬텀', emoji: '👻', type: '고스트' },
+      { id: 10, name: '루카리오', emoji: '🥋', type: '격투' },
+      { id: 11, name: '개굴닌자', emoji: '🥷', type: '물' },
+      { id: 12, name: '뮤', emoji: '🩷', type: '에스퍼' }
+    ];
+
+    const SHEET_CATALOG = {
+      kumon: { id: 'kumon', title: '구몬 학습지', sub: '오늘치 구몬 밀리지 않고 풀기', emoji: '📘' },
+      math: { id: 'math', title: '수학 학습지', sub: '차근차근 연산 연습하기', emoji: '🔢' },
+      hangul: { id: 'hangul', title: '한글 학습지', sub: '바른 글씨로 또박또박', emoji: '🔤' },
+      english: { id: 'english', title: '영어 학습지', sub: '알파벳·단어 소리 내어 읽기', emoji: '🅰️' }
+    };
+
+    const SHEET_BY_DAY = {
+      1: ['kumon', 'math', 'hangul'],   // 월
+      2: ['kumon', 'math', 'english'],  // 화
+      3: ['kumon', 'math', 'hangul'],   // 수
+      4: ['math', 'english'],           // 목
+      5: ['kumon', 'math', 'hangul'],   // 금
+      6: ['kumon', 'math'],             // 토
+      0: []                             // 일 (안 함)
+    };
+
+    function getTodaySheets() {
+      const dow = new Date().getDay();
+      return (SHEET_BY_DAY[dow] || []).map(id => SHEET_CATALOG[id]);
+    }
+
+    let balls = parseInt(lsGet('bj_poke_balls_v2') || '0', 10);
+    let gifts = parseInt(lsGet('bj_gift_coupons') || '0', 10);
+    let engSolved = parseInt(lsGet('bj_eng_solved') || '0', 10);
+    let kumonClear = {};
+    let solvedList = [];
+    let traceDoneList = [];
+    try { kumonClear = JSON.parse(lsGet('bj_kumon_clear') || '{}'); } catch(e) {}
+    try { solvedList = JSON.parse(lsGet('bj_poke_quiz_solved') || '[]'); } catch(e) {}
+    try { traceDoneList = JSON.parse(lsGet('bj_poke_trace_done') || '[]'); } catch(e) {}
+
+    function getLocalDateKey(d = new Date()) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function unlockedCount() {
+      return Math.min(POKEDEX.length, Math.max(1, Math.floor(balls / 3) + (balls > 0 ? 1 : 0)));
+    }
+
+    function renderRewards() {
+      document.getElementById('ballCount').textContent = String(balls % 30 === 0 && balls > 0 ? 30 : balls % 30);
+      document.getElementById('giftCount').textContent = String(gifts);
+      const totalSets = Object.values(kumonClear).reduce((a, b) => a + b, 0);
+      document.getElementById('mathSolvedCount').textContent = `완료 ${totalSets}세트`;
+      document.getElementById('engQuizCount').textContent = `맞춘 문제 ${engSolved}개`;
+    }
+
+    // ================= 0. 홈: 출석체크 & 스케줄 =================
+    const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
+    const nowDate = new Date();
+    document.getElementById('todayDatePill').textContent = `📅 ${nowDate.getMonth() + 1}월 ${nowDate.getDate()}일 (${DAY_NAMES[nowDate.getDay()]})`;
+    const MON_ORDER = [1, 2, 3, 4, 5, 6, 0];
+    const BJ_SCHEDULE = {
+      1: { title: '자유 놀이 · 쉬는 날', emoji: '🧸' },
+      2: { title: '줄넘기', emoji: '🪢' },
+      3: { title: '줄넘기', emoji: '🪢' },
+      4: { title: '구몬', emoji: '📘' },
+      5: { title: '자유 놀이 · 쉬는 날', emoji: '🎨' },
+      6: { title: '헬로카봇 보는 날', emoji: '🤖' },
+      0: { title: '가족과 쉬는 날', emoji: '🏡' }
+    };
+
+    let attendDates = [];
+    try { attendDates = JSON.parse(lsGet('bj_attend_dates') || '[]'); } catch(e) {}
+
+    function getThisWeekDates() {
+      const now = new Date();
+      const dow = now.getDay();
+      const diffToMon = dow === 0 ? -6 : 1 - dow;
+      const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon);
+      return MON_ORDER.map((dIdx, i) => {
+        const dt = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
+        return { dIdx, label: DAY_NAMES[dIdx], key: getLocalDateKey(dt) };
+      });
+    }
+
+    function renderAttendance() {
+      const todayKey = getLocalDateKey();
+      const week = getThisWeekDates();
+      const wrap = document.getElementById('attendWeek');
+      wrap.innerHTML = '';
+      let weekDone = 0;
+      week.forEach(item => {
+        const checked = attendDates.includes(item.key);
+        if (checked) weekDone += 1;
+        const div = document.createElement('div');
+        div.className = 'attend-day' + (item.key === todayKey ? ' today' : '');
+        div.innerHTML = `<span>${item.label}</span><span style="font-size:15px;">${checked ? '🔴' : '⚪'}</span>`;
+        wrap.appendChild(div);
+      });
+      document.getElementById('attendStreak').textContent = `이번 주 ${weekDone}일`;
+      const btn = document.getElementById('attendBtn');
+      const isTodayDone = attendDates.includes(todayKey);
+      btn.textContent = isTodayDone ? '오늘 출석 완료! ✅' : '오늘 출석 도장 찍기! ✅';
+      btn.classList.toggle('checked', isTodayDone);
+      btn.disabled = isTodayDone;
+    }
+
+    document.getElementById('attendBtn').addEventListener('click', () => {
+      const todayKey = getLocalDateKey();
+      if (!attendDates.includes(todayKey)) {
+        attendDates.push(todayKey);
+        lsSet('bj_attend_dates', JSON.stringify(attendDates));
+        renderAttendance();
+      }
+    });
+    renderAttendance();
+
+    let selectedSchedDay = new Date().getDay();
+    function renderSchedule() {
+      const todayIdx = new Date().getDay();
+      const info = BJ_SCHEDULE[selectedSchedDay];
+      document.getElementById('schedDayLabel').textContent = selectedSchedDay === todayIdx ? '오늘' : `${DAY_NAMES[selectedSchedDay]}요일`;
+      document.getElementById('schedSubLabel').textContent = selectedSchedDay === todayIdx ? `오늘 (${DAY_NAMES[todayIdx]}요일) 일정` : `${DAY_NAMES[selectedSchedDay]}요일 일정`;
+      document.getElementById('schedMainText').textContent = info.title;
+      document.getElementById('schedEmoji').textContent = info.emoji;
+
+      const row = document.getElementById('schedWeekRow');
+      row.innerHTML = '';
+      MON_ORDER.forEach(dIdx => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sched-day-btn' + (dIdx === selectedSchedDay ? ' active' : '');
+        btn.innerHTML = `<span>${DAY_NAMES[dIdx]}</span><span style="font-size:14px;">${BJ_SCHEDULE[dIdx].emoji}</span>`;
+        btn.addEventListener('click', () => { selectedSchedDay = dIdx; renderSchedule(); });
+        row.appendChild(btn);
+      });
+    }
+    renderSchedule();
+
+    // ================= 오늘의 미션 (10문제 x 3과목 + 학습지 3개 -> 몬스터볼 +1) =================
+    const MISSION_GOAL = 10;
+    function getTodayState() {
+      const key = 'bj_daily_v2_' + getLocalDateKey();
+      let data = { hangul: 0, math: 0, english: 0, sheets: [], ballGiven: false };
+      try {
+        const saved = JSON.parse(lsGet(key) || 'null');
+        if (saved) data = { hangul: saved.hangul || 0, math: saved.math || 0, english: saved.english || 0, sheets: saved.sheets || [], ballGiven: !!saved.ballGiven };
+      } catch(e) {}
+      return { key, data };
+    }
+
+    function renderMissions() {
+      const { data } = getTodayState();
+      const map = [
+        { k: 'hangul', name: '한글', cardId: 'homeCardHangul', descId: 'homeHangulDesc', barId: 'hangulMissionBar', txtId: 'hangulMissionText', gcId: 'gcHangul', icon: '🔤' },
+        { k: 'math', name: '수학', cardId: 'homeCardMath', descId: 'homeMathDesc', barId: 'mathMissionBar', txtId: 'mathMissionText', gcId: 'gcMath', icon: '🔢' },
+        { k: 'english', name: '영어', cardId: 'homeCardEnglish', descId: 'homeEnglishDesc', barId: 'englishMissionBar', txtId: 'englishMissionText', gcId: 'gcEnglish', icon: '🅰️' }
+      ];
+      map.forEach(m => {
+        const val = data[m.k];
+        const done = val >= MISSION_GOAL;
+        document.getElementById(m.cardId).classList.toggle('mission-done', done);
+        document.getElementById(m.descId).textContent = done ? '오늘 미션 끝!' : `오늘 미션 ${val} / ${MISSION_GOAL}`;
+        document.getElementById(m.barId).classList.toggle('done', done);
+        document.getElementById(m.txtId).textContent = done ? `오늘 ${m.name} 미션 성공! 🎉` : `${val} / ${MISSION_GOAL}`;
+        const gc = document.getElementById(m.gcId);
+        gc.classList.toggle('done', done);
+        gc.textContent = done ? `${m.icon} ${m.name} ✅` : `${m.icon} ${m.name} ${Math.min(val, MISSION_GOAL)}/${MISSION_GOAL}`;
+      });
+
+      const todaySheets = getTodaySheets();
+      const sTotal = todaySheets.length;
+      const sCount = todaySheets.filter(item => data.sheets.includes(item.id)).length;
+      const sDone = sCount >= sTotal;
+      document.getElementById('homeCardSheet').classList.toggle('mission-done', sDone);
+      if (sTotal === 0) {
+        document.getElementById('homeSheetDesc').textContent = '일요일은 쉬는 날!';
+        document.getElementById('sheetMissionText').textContent = '일요일은 쉬는 날 🏡';
+        document.getElementById('gcSheet').textContent = '📝 일요일 휴식 ✅';
+      } else {
+        document.getElementById('homeSheetDesc').textContent = sDone ? '학습지 다 했어요!' : `오늘 체크 ${sCount} / ${sTotal}`;
+        document.getElementById('sheetMissionText').textContent = sDone ? '오늘 학습지 완료! 🎉' : `${sCount} / ${sTotal}`;
+        document.getElementById('gcSheet').textContent = sDone ? '📝 학습지 ✅' : `📝 학습지 ${sCount}/${sTotal}`;
+      }
+      document.getElementById('sheetMissionBar').classList.toggle('done', sDone);
+      document.getElementById('gcSheet').classList.toggle('done', sDone);
+
+      document.getElementById('dailyBallStatus').textContent = data.ballGiven ? '오늘 몬스터볼 획득 완료! 🔴' : '4개 완료 시 +1 🔴';
+      renderRewards();
+    }
+
+    function checkAllDailyDone(key, data) {
+      const todaySheets = getTodaySheets();
+      const sheetDone = todaySheets.every(item => data.sheets.includes(item.id));
+      if (!data.ballGiven && data.hangul >= MISSION_GOAL && data.math >= MISSION_GOAL && data.english >= MISSION_GOAL && sheetDone) {
+        data.ballGiven = true;
+        lsSet(key, JSON.stringify(data));
+        balls += 1;
+        lsSet('bj_poke_balls_v2', String(balls));
+
+        if (balls % 30 === 0) {
+          gifts += 1;
+          lsSet('bj_gift_coupons', String(gifts));
+          renderMissions();
+          openGiftModal(true);
+          return;
+        }
+        renderMissions();
+        document.getElementById('missionModalTitle').textContent = '오늘 모든 공부 완료! 🔴 +1';
+        document.getElementById('missionModalDesc').textContent = `와! 한글·수학·영어·학습지를 모두 끝내서 몬스터볼 1개를 얻었어요! (총 ${balls}개)`;
+        document.getElementById('missionModal').classList.add('open');
+        speakText('오늘 공부 모두 완료! 몬스터볼을 얻었어요!');
+      }
+    }
+
+    function recordMission(subj) {
+      const { key, data } = getTodayState();
+      const prev = data[subj];
+      data[subj] = prev + 1;
+      lsSet(key, JSON.stringify(data));
+      renderMissions();
+      if (prev < MISSION_GOAL && data[subj] >= MISSION_GOAL) {
+        const label = subj === 'hangul' ? '한글' : subj === 'math' ? '수학' : '영어';
+        document.getElementById('missionModalTitle').textContent = `오늘 ${label} 미션 성공! 🎉`;
+        document.getElementById('missionModalDesc').textContent = `BJ 최고! 오늘 ${label} 공부 ${MISSION_GOAL}문제를 모두 끝냈어요!`;
+        document.getElementById('missionModal').classList.add('open');
+        speakText(`오늘 ${label} 미션 성공!`);
+      }
+      checkAllDailyDone(key, data);
+    }
+
+    // 학습지 체크 렌더링
+    function renderSheets() {
+      const { data } = getTodayState();
+      const todaySheets = getTodaySheets();
+      const list = document.getElementById('sheetList');
+      list.innerHTML = '';
+      if (todaySheets.length === 0) {
+        list.innerHTML = `
+          <div style="text-align:center; padding:24px 12px; color:var(--text-muted);">
+            <div style="font-size:44px; margin-bottom:8px;">🏡</div>
+            <div style="font-family:'Jua',sans-serif; font-size:20px; color:var(--text);">일요일은 학습지 쉬는 날이에요!</div>
+            <div style="font-size:14px; margin-top:4px;">가족과 함께 즐겁게 푹 쉬어요 😊</div>
+          </div>
+        `;
+        return;
+      }
+      todaySheets.forEach(item => {
+        const done = data.sheets.includes(item.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sheet-item' + (done ? ' done' : '');
+        btn.innerHTML = `
+          <div class="sheet-item-left">
+            <span style="font-size:30px;">${item.emoji}</span>
+            <div>
+              <div style="font-family:'Jua',sans-serif; font-size:19px;">${item.title}</div>
+              <div style="font-size:13px; color:var(--text-muted);">${item.sub}</div>
+            </div>
+          </div>
+          <div class="sheet-check">${done ? '✓' : ''}</div>
+        `;
+        btn.addEventListener('click', () => {
+          const cur = getTodayState();
+          if (cur.data.sheets.includes(item.id)) {
+            cur.data.sheets = cur.data.sheets.filter(x => x !== item.id);
+          } else {
+            cur.data.sheets.push(item.id);
+          }
+          lsSet(cur.key, JSON.stringify(cur.data));
+          renderSheets();
+          renderMissions();
+          checkAllDailyDone(cur.key, cur.data);
+        });
+        list.appendChild(btn);
+      });
+    }
+
+    document.getElementById('missionHomeBtn').addEventListener('click', () => {
+      document.getElementById('missionModal').classList.remove('open');
+      openSubject('home');
+    });
+    document.getElementById('missionMoreBtn').addEventListener('click', () => {
+      document.getElementById('missionModal').classList.remove('open');
+    });
+
+    // 선물교환권 모달
+    function openGiftModal(isNew = false) {
+      document.getElementById('giftModalTitle').textContent = isNew ? '와! 몬스터볼 30개 달성! 🎁' : '선물교환권 보관함';
+      document.getElementById('giftModalDesc').textContent = isNew ? '축하해요! 30일치 몬스터볼을 다 모아서 선물교환권 1장이 나왔어요!' : '몬스터볼 30개를 모을 때마다 선물교환권 1장이 생겨요!';
+      document.getElementById('giftModalCount').textContent = String(gifts);
+      const rem = 30 - (balls % 30);
+      document.getElementById('giftNextHint').textContent = `다음 선물교환권까지 몬스터볼 ${rem}개 남았어요!`;
+      document.getElementById('useGiftBtn').disabled = gifts <= 0;
+      document.getElementById('giftModal').classList.add('open');
+    }
+    document.getElementById('openGiftBtn').addEventListener('click', () => openGiftModal(false));
+    document.getElementById('closeGiftBtn').addEventListener('click', () => document.getElementById('giftModal').classList.remove('open'));
+    document.getElementById('useGiftBtn').addEventListener('click', () => {
+      if (gifts > 0) {
+        gifts -= 1;
+        lsSet('bj_gift_coupons', String(gifts));
+        renderRewards();
+        openGiftModal(false);
+      }
+    });
+
+    renderSheets();
+    renderMissions();
+
+    // 화면 전환
+    function openSubject(subj) {
+      if (subj !== 'game' && window.__bjStopNeon) window.__bjStopNeon();
+      document.querySelectorAll('.subj-btn').forEach(b => {
+        const isMatch = b.dataset.subj === subj;
+        b.classList.toggle('active', isMatch);
+        b.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+      });
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById('panel-' + subj);
+      if (target) target.classList.add('active');
+    }
+    document.querySelectorAll('.subj-btn, .home-card[data-subj]').forEach(btn => {
+      btn.addEventListener('click', () => openSubject(btn.dataset.subj));
+    });
+
+    document.querySelectorAll('[data-sub]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-sub]').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('#panel-hangul .sub-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('sub-' + btn.dataset.sub).classList.add('active');
+      });
+    });
+
+    function speakText(text, lang = 'ko-KR') {
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = lang;
+          u.rate = 0.85;
+          window.speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+    }
+
+    // ================= 1. 한글 (포켓몬) =================
+    const CONSONANTS = ['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+    const VOWELS = ['ㅏ','ㅑ','ㅓ','ㅕ','ㅗ','ㅛ','ㅜ','ㅠ','ㅡ','ㅣ'];
+    const CHO_INDEX = { 'ㄱ':0,'ㄴ':2,'ㄷ':3,'ㄹ':5,'ㅁ':6,'ㅂ':7,'ㅅ':9,'ㅇ':11,'ㅈ':12,'ㅊ':14,'ㅋ':15,'ㅌ':16,'ㅍ':17,'ㅎ':18 };
+    const JUNG_INDEX = { 'ㅏ':0,'ㅑ':2,'ㅓ':4,'ㅕ':6,'ㅗ':8,'ㅛ':12,'ㅜ':13,'ㅠ':17,'ㅡ':18,'ㅣ':20 };
+    const POKE_SYLLABLES = {
+      '피': ['⚡', '피카츄'], '파': ['🔥', '파이리'], '고': ['🦆', '고라파덕'],
+      '나': ['🪙', '나옹'], '이': ['🦊', '이브이'], '자': ['💤', '잠만보'],
+      '푸': ['🎤', '푸린'], '루': ['🥋', '루카리오'], '리': ['🐉', '리자몽'],
+      '뮤': ['🩷', '뮤'], '개': ['🥷', '개굴닌자'], '마': ['💙', '마자용'],
+      '아': ['✨', '아르세우스'], '야': ['🩷', '야돈'], '메': ['🟣', '메타몽'],
+      '거': ['🐢', '거북왕'], '니': ['👑', '니드킹'], '부': ['💧', '꼬부기'],
+      '기': ['🐢', '꼬부기'], '카': ['⚡', '피카츄'], '츄': ['⚡', '피카츄'],
+      '라': ['🦕', '라프라스'], '바': ['🪨', '바위타입'], '사': ['🍬', '이상한사탕'],
+      '수': ['💧', '수퍼볼'], '포': ['🔴', '포켓몬']
+    };
+
+    let selC = 'ㅍ', selV = 'ㅣ';
+    const cGrid = document.getElementById('consonantGrid');
+    const vGrid = document.getElementById('vowelGrid');
+
+    function updateCombined() {
+      const ch = String.fromCharCode(0xAC00 + (CHO_INDEX[selC] * 21 + JUNG_INDEX[selV]) * 28);
+      document.getElementById('curC').textContent = selC;
+      document.getElementById('curV').textContent = selV;
+      document.getElementById('combinedChar').textContent = ch;
+      const sample = POKE_SYLLABLES[ch];
+      document.getElementById('wordPreview').innerHTML = sample
+        ? `<span class="pic">${sample[0]}</span><span><strong>${ch}</strong> · ${sample[1]}!</span>`
+        : `<span class="pic">🔴</span><span><strong>${ch}</strong>! 큰 소리로 읽어봐요</span>`;
+    }
+
+    CONSONANTS.forEach(c => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'jamo-tile' + (c === selC ? ' selected-c' : '');
+      b.textContent = c;
+      b.addEventListener('click', () => {
+        selC = c;
+        cGrid.querySelectorAll('.jamo-tile').forEach(x => x.classList.remove('selected-c'));
+        b.classList.add('selected-c');
+        updateCombined();
+        speakText(document.getElementById('combinedChar').textContent);
+      });
+      cGrid.appendChild(b);
+    });
+
+    VOWELS.forEach(v => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'jamo-tile' + (v === selV ? ' selected-v' : '');
+      b.textContent = v;
+      b.addEventListener('click', () => {
+        selV = v;
+        vGrid.querySelectorAll('.jamo-tile').forEach(x => x.classList.remove('selected-v'));
+        b.classList.add('selected-v');
+        updateCombined();
+        speakText(document.getElementById('combinedChar').textContent);
+      });
+      vGrid.appendChild(b);
+    });
+
+    document.getElementById('combinedChar').addEventListener('click', () => speakText(document.getElementById('combinedChar').textContent));
+    document.getElementById('speakBtn').addEventListener('click', () => {
+      const ch = document.getElementById('combinedChar').textContent;
+      const sample = POKE_SYLLABLES[ch];
+      speakText(sample ? `${ch}, ${sample[1]}` : ch);
+    });
+    updateCombined();
+
+    const QUIZ_DATA = [
+      { pic: '⚡', type: '전기', cls: 't-electric', word: ['피','카','츄'], blankIdx: 1, opts: ['카','파','사','타'] },
+      { pic: '🔥', type: '불꽃', cls: 't-fire', word: ['파','이','리'], blankIdx: 0, opts: ['파','바','마','하'] },
+      { pic: '💧', type: '물', cls: 't-water', word: ['꼬','부','기'], blankIdx: 1, opts: ['부','구','두','주'] },
+      { pic: '🌿', type: '풀', cls: 't-grass', word: ['이','상','해','씨'], blankIdx: 3, opts: ['씨','피','이','리'] },
+      { pic: '🦊', type: '노말', cls: 't-normal', word: ['이','브','이'], blankIdx: 1, opts: ['브','드','그','즈'] },
+      { pic: '💤', type: '노말', cls: 't-normal', word: ['잠','만','보'], blankIdx: 2, opts: ['보','모','노','소'] },
+      { pic: '🪙', type: '노말', cls: 't-normal', word: ['나','옹'], blankIdx: 0, opts: ['나','가','다','라'] },
+      { pic: '🎤', type: '페어리', cls: 't-psychic', word: ['푸','린'], blankIdx: 0, opts: ['푸','부','주','수'] },
+      { pic: '👻', type: '고스트', cls: 't-normal', word: ['팬','텀'], blankIdx: 1, opts: ['텀','덤','검','범'] },
+      { pic: '🥋', type: '격투', cls: 't-fire', word: ['루','카','리','오'], blankIdx: 0, opts: ['루','두','무','수'] },
+      { pic: '🥷', type: '물', cls: 't-water', word: ['개','굴','닌','자'], blankIdx: 0, opts: ['개','게','내','대'] },
+      { pic: '🩷', type: '에스퍼', cls: 't-psychic', word: ['뮤'], blankIdx: 0, opts: ['뮤','규','뉴','뷰'] },
+      { pic: '🦆', type: '물', cls: 't-water', word: ['고','라','파','덕'], blankIdx: 0, opts: ['고','노','도','모'] },
+      { pic: '🐉', type: '불꽃', cls: 't-fire', word: ['리','자','몽'], blankIdx: 2, opts: ['몽','공','동','봉'] },
+      { pic: '🟣', type: '노말', cls: 't-normal', word: ['메','타','몽'], blankIdx: 1, opts: ['타','카','파','하'] }
+    ];
+    let quizIdx = 0, quizLocked = false;
+
+    function loadQuiz() {
+      quizLocked = false;
+      const item = QUIZ_DATA[quizIdx];
+      document.getElementById('quizPic').textContent = item.pic;
+      const typeEl = document.getElementById('quizType');
+      typeEl.textContent = item.type;
+      typeEl.className = 'type-badge ' + item.cls;
+      document.getElementById('quizProgress').textContent = `${solvedList.length} / ${QUIZ_DATA.length} 완료`;
+      document.getElementById('quizFeedback').textContent = '이 포켓몬 이름은 무엇일까요?';
+
+      const slots = document.getElementById('quizSlots');
+      slots.innerHTML = '';
+      item.word.forEach((ch, idx) => {
+        const box = document.createElement('div');
+        box.className = 'char-box' + (idx === item.blankIdx ? ' blank' : '');
+        box.textContent = idx === item.blankIdx ? '?' : ch;
+        slots.appendChild(box);
+      });
+
+      const optsWrap = document.getElementById('quizOptions');
+      optsWrap.innerHTML = '';
+      const answer = item.word[item.blankIdx];
+      [...item.opts].sort(() => Math.random() - 0.5).forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn';
+        btn.textContent = opt;
+        btn.addEventListener('click', () => {
+          if (quizLocked) return;
+          if (opt === answer) {
+            quizLocked = true;
+            btn.classList.add('correct');
+            slots.children[item.blankIdx].textContent = answer;
+            slots.children[item.blankIdx].classList.remove('blank');
+            const fullName = item.word.join('');
+            document.getElementById('quizFeedback').textContent = `정답! ${fullName}!`;
+            speakText(fullName);
+            if (!solvedList.includes(fullName)) {
+              solvedList.push(fullName);
+              lsSet('bj_poke_quiz_solved', JSON.stringify(solvedList));
+            }
+            recordMission('hangul');
+            setTimeout(() => { quizIdx = (quizIdx + 1) % QUIZ_DATA.length; loadQuiz(); }, 1050);
+          } else {
+            btn.classList.add('wrong');
+            document.getElementById('quizFeedback').textContent = '다시 한번 골라볼까요?';
+            setTimeout(() => btn.classList.remove('wrong'), 380);
+          }
+        });
+        optsWrap.appendChild(btn);
+      });
+    }
+    loadQuiz();
+
+    // 한글 따라 쓰기
+    const TRACE_LIST = ['피','카','츄','파','이','리','꼬','부','기','뮤','잠','보'];
+    let currentTrace = TRACE_LIST[0], strokeColor = '#EF4444', hasDrawn = false;
+    const traceCharsEl = document.getElementById('traceChars');
+    const traceGuideEl = document.getElementById('traceGuide');
+    const traceMsgEl = document.getElementById('traceMsg');
+    const canvas = document.getElementById('traceCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function clearCanvas() { ctx.clearRect(0, 0, canvas.width, canvas.height); hasDrawn = false; traceMsgEl.textContent = ''; }
+    function renderTraceList() {
+      traceCharsEl.innerHTML = '';
+      TRACE_LIST.forEach(ch => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'trace-chip' + (ch === currentTrace ? ' active' : '') + (traceDoneList.includes(ch) ? ' done' : '');
+        b.textContent = ch;
+        b.addEventListener('click', () => { currentTrace = ch; traceGuideEl.textContent = ch; clearCanvas(); renderTraceList(); speakText(ch); });
+        traceCharsEl.appendChild(b);
+      });
+      document.getElementById('traceDoneCount').textContent = `${traceDoneList.length}개 완료`;
+    }
+    renderTraceList();
+
+    let drawing = false;
+    function getPos(e) {
+      const r = canvas.getBoundingClientRect();
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: (cx - r.left) * (canvas.width / r.width), y: (cy - r.top) * (canvas.height / r.height) };
+    }
+    function startDraw(e) {
+      e.preventDefault(); drawing = true; hasDrawn = true; traceMsgEl.textContent = '';
+      const p = getPos(e);
+      ctx.beginPath(); ctx.moveTo(p.x, p.y);
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = 14; ctx.strokeStyle = strokeColor;
+    }
+    function moveDraw(e) { if (!drawing) return; e.preventDefault(); const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }
+    function endDraw() { drawing = false; }
+    canvas.addEventListener('mousedown', startDraw); canvas.addEventListener('mousemove', moveDraw); window.addEventListener('mouseup', endDraw);
+    canvas.addEventListener('touchstart', startDraw, { passive: false }); canvas.addEventListener('touchmove', moveDraw, { passive: false }); canvas.addEventListener('touchend', endDraw);
+
+    document.querySelectorAll('.color-dot').forEach(dot => {
+      dot.addEventListener('click', () => {
+        document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+        dot.classList.add('active'); strokeColor = dot.dataset.color;
+      });
+    });
+    document.getElementById('clearCanvasBtn').addEventListener('click', clearCanvas);
+    document.getElementById('finishTraceBtn').addEventListener('click', () => {
+      if (!hasDrawn) { traceMsgEl.textContent = '먼저 손가락으로 글자를 따라 써 보세요!'; return; }
+      if (!traceDoneList.includes(currentTrace)) { traceDoneList.push(currentTrace); lsSet('bj_poke_trace_done', JSON.stringify(traceDoneList)); }
+      recordMission('hangul');
+      currentTrace = TRACE_LIST[(TRACE_LIST.indexOf(currentTrace) + 1) % TRACE_LIST.length];
+      traceGuideEl.textContent = currentTrace;
+      clearCanvas(); renderTraceList();
+    });
+
+    // ================= 2. 수학 (구몬 3A~A 진도표 · 10문제) =================
+    const KUMON_GROUPS = [
+      {
+        stage: '3A 단계 (지금 시작!)',
+        badge: '수 배열 · +1 ~ +3',
+        items: [
+          { id: '3A-1', code: '3A 1~70', title: '120까지의 수', sub: '수 배열 · 다음 수 찾기', mode: 'seq120' },
+          { id: '3A-2', code: '3A 71~130', title: '더하기 1 (+1)', sub: '12+1 ~ 30+1 연습', mode: 'add1' },
+          { id: '3A-3', code: '3A 131~160', title: '더하기 2 (+2)', sub: '14+2 ~ 32+2 연습', mode: 'add2' },
+          { id: '3A-4', code: '3A 161~200', title: '더하기 3 (+3)', sub: '+1 ~ +3 총정리', mode: 'add3' }
+        ]
+      },
+      {
+        stage: '2A 단계',
+        badge: '+4 ~ +10 덧셈',
+        items: [
+          { id: '2A-1', code: '2A 1~70', title: '더하기 4 · 5', sub: '+4, +5 집중 훈련', mode: 'add45' },
+          { id: '2A-2', code: '2A 71~130', title: '더하기 6 · 7', sub: '+6, +7 집중 훈련', mode: 'add67' },
+          { id: '2A-3', code: '2A 131~200', title: '더하기 8 · 9 · 10', sub: '+10까지 총정리', mode: 'add810' }
+        ]
+      },
+      {
+        stage: 'A 단계',
+        badge: '덧셈 완성 · 뺄셈 입문',
+        items: [
+          { id: 'A-1', code: 'A 1~80', title: '합이 28까지 덧셈', sub: '두 수 더하기 정리', mode: 'addA' },
+          { id: 'A-2', code: 'A 81~200', title: '뺄셈 (-1 ~ -10)', sub: '20 빼기까지 연습', mode: 'subA' }
+        ]
+      }
+    ];
+
+    let curKumonItem = KUMON_GROUPS[0].items[0];
+    let practiceQIdx = 0;
+    const PRACTICE_TOTAL = 10;
+    let practiceLocked = false;
+
+    function switchMathSub(tabName) {
+      document.querySelectorAll('[data-math-sub]').forEach(b => b.classList.toggle('active', b.dataset.mathSub === tabName));
+      document.querySelectorAll('#panel-math .sub-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('math-sub-' + tabName).classList.add('active');
+    }
+
+    document.querySelectorAll('[data-math-sub]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        switchMathSub(btn.dataset.mathSub);
+        if (btn.dataset.mathSub === 'practice') loadKumonQuestion();
+      });
+    });
+
+    document.getElementById('backToChartBtn').addEventListener('click', () => switchMathSub('chart'));
+
+    function renderKumonChart() {
+      const box = document.getElementById('kumonChart');
+      box.innerHTML = '';
+      KUMON_GROUPS.forEach(grp => {
+        const head = document.createElement('div');
+        head.className = 'kumon-level-head';
+        head.innerHTML = `<span>📘 ${grp.stage}</span><span style="font-size:13px; color:var(--text-muted);">${grp.badge}</span>`;
+        box.appendChild(head);
+
+        const grid = document.createElement('div');
+        grid.className = 'kumon-grid';
+        grp.items.forEach(item => {
+          const clears = kumonClear[item.id] || 0;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'kumon-node' + (curKumonItem.id === item.id ? ' active' : '');
+          btn.innerHTML = `
+            <div class="kn-code"><span>${item.code}</span><span>${clears > 0 ? '✅'.repeat(Math.min(3, clears)) : '도전'}</span></div>
+            <div class="kn-title">${item.title}</div>
+            <div class="kn-sub">${item.sub}</div>
+          `;
+          btn.addEventListener('click', () => {
+            curKumonItem = item;
+            practiceQIdx = 0;
+            renderKumonChart();
+            switchMathSub('practice');
+            loadKumonQuestion();
+          });
+          grid.appendChild(btn);
+        });
+        box.appendChild(grid);
+      });
+    }
+    renderKumonChart();
+
+    function genKumonProblem(mode) {
+      if (mode === 'seq120') {
+        const start = Math.floor(Math.random() * 114) + 1;
+        const blankPos = Math.floor(Math.random() * 4);
+        const seq = [start, start + 1, start + 2, start + 3];
+        return { kind: 'seq', seq, blankPos, ans: seq[blankPos] };
+      }
+      let a = 1, b = 1, op = '+';
+      if (mode === 'add1') { a = Math.floor(Math.random() * 25) + 1; b = 1; }
+      else if (mode === 'add2') { a = Math.floor(Math.random() * 25) + 1; b = 2; }
+      else if (mode === 'add3') { a = Math.floor(Math.random() * 20) + 1; b = Math.floor(Math.random() * 3) + 1; }
+      else if (mode === 'add45') { a = Math.floor(Math.random() * 15) + 1; b = Math.random() < 0.5 ? 4 : 5; }
+      else if (mode === 'add67') { a = Math.floor(Math.random() * 14) + 1; b = Math.random() < 0.5 ? 6 : 7; }
+      else if (mode === 'add810') { a = Math.floor(Math.random() * 14) + 1; b = [8, 9, 10][Math.floor(Math.random() * 3)]; }
+      else if (mode === 'addA') { a = Math.floor(Math.random() * 15) + 4; b = Math.floor(Math.random() * 10) + 3; }
+      else if (mode === 'subA') { op = '-'; b = Math.floor(Math.random() * 5) + 1; a = b + Math.floor(Math.random() * 15) + 1; }
+      return { kind: 'calc', a, b, op, ans: op === '+' ? a + b : a - b };
+    }
+
+    function loadKumonQuestion() {
+      practiceLocked = false;
+      document.getElementById('practiceTitle').textContent = `${curKumonItem.code} · ${curKumonItem.title}`;
+      document.getElementById('practiceStep').textContent = `${practiceQIdx + 1} / ${PRACTICE_TOTAL}`;
+      const prob = genKumonProblem(curKumonItem.mode);
+      const row = document.getElementById('mathPromptRow');
+      row.innerHTML = '';
+
+      if (prob.kind === 'seq') {
+        prob.seq.forEach((n, i) => {
+          const box = document.createElement('div');
+          box.className = 'char-box' + (i === prob.blankPos ? ' blank' : '');
+          box.textContent = i === prob.blankPos ? '?' : String(n);
+          row.appendChild(box);
+        });
+        document.getElementById('mathFeedback').textContent = '빈칸에 들어갈 숫자는 무엇일까요?';
+      } else {
+        row.innerHTML = `
+          <div class="char-box">${prob.a}</div>
+          <span class="math-op">${prob.op}</span>
+          <div class="char-box">${prob.b}</div>
+          <span class="math-op">=</span>
+          <div class="char-box blank" id="mathBlank">?</div>
+        `;
+        document.getElementById('mathFeedback').textContent = `${prob.a} ${prob.op} ${prob.b} = ?`;
+      }
+
+      const opts = new Set([prob.ans]);
+      while (opts.size < 4) opts.add(Math.max(0, prob.ans + Math.floor(Math.random() * 7) - 3));
+
+      const optWrap = document.getElementById('mathOptions');
+      optWrap.innerHTML = '';
+      [...opts].sort((x, y) => x - y).forEach(num => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn';
+        btn.textContent = String(num);
+        btn.addEventListener('click', () => {
+          if (practiceLocked) return;
+          if (num === prob.ans) {
+            practiceLocked = true;
+            btn.classList.add('correct');
+            if (prob.kind === 'seq') {
+              row.children[prob.blankPos].textContent = String(prob.ans);
+              row.children[prob.blankPos].classList.remove('blank');
+            } else {
+              const mb = document.getElementById('mathBlank');
+              mb.textContent = String(prob.ans);
+              mb.classList.remove('blank');
+            }
+            document.getElementById('mathFeedback').textContent = `정답! 참 잘했어요!`;
+            speakText(String(prob.ans));
+            practiceQIdx += 1;
+            recordMission('math');
+
+            setTimeout(() => {
+              if (practiceQIdx >= PRACTICE_TOTAL) {
+                kumonClear[curKumonItem.id] = (kumonClear[curKumonItem.id] || 0) + 1;
+                lsSet('bj_kumon_clear', JSON.stringify(kumonClear));
+                renderRewards();
+                renderKumonChart();
+                practiceQIdx = 0;
+                switchMathSub('chart');
+              } else {
+                loadKumonQuestion();
+              }
+            }, 900);
+          } else {
+            btn.classList.add('wrong');
+            document.getElementById('mathFeedback').textContent = '다시 한번 생각해 볼까요?';
+            setTimeout(() => btn.classList.remove('wrong'), 380);
+          }
+        });
+        optWrap.appendChild(btn);
+      });
+    }
+
+    // ================= 3. 영어 (포켓몬) =================
+    const ABC_DATA = [
+      ['A','a','🔮','Abra','캐이시'], ['B','b','🌿','Bulbasaur','이상해씨'],
+      ['C','c','🔥','Charmander','파이리'], ['D','d','🐉','Dragonite','망나뇽'],
+      ['E','e','🦊','Eevee','이브이'], ['F','f','🔥','Fire','불꽃 타입'],
+      ['G','g','👻','Gengar','팬텀'], ['H','h','💧','Hydro','물 대포'],
+      ['I','i','❄️','Ice','얼음 타입'], ['J','j','🎤','Jigglypuff','푸린'],
+      ['K','k','🦀','Krabby','크랩'], ['L','l','🥋','Lucario','루카리오'],
+      ['M','m','🩷','Mew','뮤'], ['N','n','🦊','Ninetales','나인테일'],
+      ['O','o','🪨','Onix','롱스톤'], ['P','p','⚡','Pikachu','피카츄'],
+      ['Q','q','🌊','Quagsire','누오'], ['R','r','⚡','Raichu','라이츄'],
+      ['S','s','💧','Squirtle','꼬부기'], ['T','t','🐢','Togepi','토게피'],
+      ['U','u','🌙','Umbreon','블래키'], ['V','v','🌿','Venusaur','이상해꽃'],
+      ['W','w','💧','Water','물 타입'], ['X','x','🦌','Xerneas','제르네아스'],
+      ['Y','y','💛','Yellow','노란 피카츄'], ['Z','z','⚡','Zapdos','썬더']
+    ];
+
+    let curAbc = ABC_DATA[15];
+    const abcGrid = document.getElementById('abcGrid');
+    function showAbc(item) {
+      curAbc = item;
+      document.getElementById('engPic').textContent = item[2];
+      document.getElementById('engLetter').textContent = `${item[0]} ${item[1]}`;
+      document.getElementById('engWord').textContent = `${item[3]} · ${item[4]}`;
+    }
+    ABC_DATA.forEach(item => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'abc-tile' + (item === curAbc ? ' active' : '');
+      b.textContent = item[0];
+      b.addEventListener('click', () => {
+        abcGrid.querySelectorAll('.abc-tile').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        showAbc(item);
+        speakText(`${item[0]}, ${item[3]}`, 'en-US');
+      });
+      abcGrid.appendChild(b);
+    });
+    document.getElementById('engSpeakBtn').addEventListener('click', () => speakText(`${curAbc[0]}, ${curAbc[3]}`, 'en-US'));
+    showAbc(curAbc);
+
+    let engQuizLocked = false;
+    function loadEngQuiz() {
+      engQuizLocked = false;
+      const poolSource = ABC_DATA.filter(x => ['Pikachu','Charmander','Squirtle','Bulbasaur','Eevee','Mew','Gengar','Lucario','Fire','Water','Ice','Jigglypuff'].includes(x[3]));
+      const ans = poolSource[Math.floor(Math.random() * poolSource.length)];
+      document.getElementById('engQuizPic').textContent = ans[2];
+      document.getElementById('engQuizHint').textContent = ans[4];
+      document.getElementById('engQuizFeedback').textContent = `'${ans[4]}'은(는) 영어로 무엇일까요?`;
+
+      const pool = [ans];
+      while (pool.length < 4) {
+        const cand = poolSource[Math.floor(Math.random() * poolSource.length)];
+        if (!pool.includes(cand)) pool.push(cand);
+      }
+
+      const wrap = document.getElementById('engQuizOptions');
+      wrap.innerHTML = '';
+      pool.sort(() => Math.random() - 0.5).forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn';
+        btn.style.fontSize = '20px';
+        btn.textContent = opt[3];
+        btn.addEventListener('click', () => {
+          if (engQuizLocked) return;
+          if (opt === ans) {
+            engQuizLocked = true;
+            btn.classList.add('correct');
+            document.getElementById('engQuizFeedback').textContent = `Great! ${ans[3]}!`;
+            speakText(ans[3], 'en-US');
+            engSolved += 1;
+            lsSet('bj_eng_solved', String(engSolved));
+            recordMission('english');
+            setTimeout(loadEngQuiz, 1050);
+          } else {
+            btn.classList.add('wrong');
+            document.getElementById('engQuizFeedback').textContent = '다시 한번 골라볼까요?';
+            setTimeout(() => btn.classList.remove('wrong'), 380);
+          }
+        });
+        wrap.appendChild(btn);
+      });
+    }
+    loadEngQuiz();
+
+    // ================= 5. 게임 (짝꿍 찾기 / 포켓몬 잡기 / 3x3 퍼즐) =================
+    function openGameSub(name) {
+      if (name !== 'neon' && window.__bjStopNeon) window.__bjStopNeon();
+      document.querySelectorAll('.game-sub-panel').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById('game-sub-' + name);
+      if (target) target.classList.add('active');
+    }
+
+    document.querySelectorAll('[data-game-pick]').forEach(btn => {
+      btn.addEventListener('click', () => openGameSub(btn.dataset.gamePick));
+    });
+    document.querySelectorAll('[data-game-back]').forEach(btn => {
+      btn.addEventListener('click', () => openGameSub('menu'));
+    });
+    document.querySelectorAll('.subj-btn[data-subj="game"], .home-card[data-subj="game"]').forEach(btn => {
+      btn.addEventListener('click', () => openGameSub('menu'));
+    });
+
+    // 포켓몬 캐릭터 귀여운 SVG 일러스트 6종
+    const POKE_SVG = {
+      pika: `<svg viewBox="0 0 100 100"><path d="M22,42 L12,12 L38,28 Z" fill="#FACC15" stroke="#221D17" stroke-width="4"/><path d="M12,12 L22,22 L17,27 Z" fill="#221D17"/><path d="M78,42 L88,12 L62,28 Z" fill="#FACC15" stroke="#221D17" stroke-width="4"/><path d="M88,12 L78,22 L83,27 Z" fill="#221D17"/><circle cx="50" cy="56" r="32" fill="#FACC15" stroke="#221D17" stroke-width="4"/><circle cx="37" cy="52" r="5" fill="#221D17"/><circle cx="38" cy="50" r="1.8" fill="#FFF"/><circle cx="63" cy="52" r="5" fill="#221D17"/><circle cx="64" cy="50" r="1.8" fill="#FFF"/><circle cx="29" cy="62" r="6" fill="#EF4444"/><circle cx="71" cy="62" r="6" fill="#EF4444"/><path d="M44,64 Q50,70 56,64" fill="none" stroke="#221D17" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+      fire: `<svg viewBox="0 0 100 100"><circle cx="50" cy="56" r="31" fill="#FB923C" stroke="#221D17" stroke-width="4"/><path d="M76,74 Q94,64 88,44 Q82,56 75,60 Z" fill="#EF4444" stroke="#221D17" stroke-width="3"/><circle cx="38" cy="50" r="5" fill="#221D17"/><circle cx="39" cy="48" r="1.8" fill="#FFF"/><circle cx="62" cy="50" r="5" fill="#221D17"/><circle cx="63" cy="48" r="1.8" fill="#FFF"/><path d="M40,65 Q50,74 60,65" fill="none" stroke="#221D17" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="50" cy="80" rx="18" ry="8" fill="#FEF08A"/></svg>`,
+      water: `<svg viewBox="0 0 100 100"><circle cx="50" cy="56" r="31" fill="#60A5FA" stroke="#221D17" stroke-width="4"/><circle cx="38" cy="50" r="5" fill="#221D17"/><circle cx="39" cy="48" r="1.8" fill="#FFF"/><circle cx="62" cy="50" r="5" fill="#221D17"/><circle cx="63" cy="48" r="1.8" fill="#FFF"/><circle cx="30" cy="60" r="4.5" fill="#F472B6" opacity="0.6"/><circle cx="70" cy="60" r="4.5" fill="#F472B6" opacity="0.6"/><path d="M40,64 Q50,72 60,64" fill="none" stroke="#221D17" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+      grass: `<svg viewBox="0 0 100 100"><path d="M28,38 L22,20 L40,30 Z" fill="#4ADE80" stroke="#221D17" stroke-width="4"/><path d="M72,38 L78,20 L60,30 Z" fill="#4ADE80" stroke="#221D17" stroke-width="4"/><ellipse cx="50" cy="30" rx="22" ry="14" fill="#22C55E" stroke="#221D17" stroke-width="4"/><circle cx="50" cy="60" r="30" fill="#86EFAC" stroke="#221D17" stroke-width="4"/><circle cx="37" cy="56" r="5" fill="#221D17"/><circle cx="38" cy="54" r="1.8" fill="#FFF"/><circle cx="63" cy="56" r="5" fill="#221D17"/><circle cx="64" cy="54" r="1.8" fill="#FFF"/><path d="M41,69 Q50,75 59,69" fill="none" stroke="#221D17" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+      eevee: `<svg viewBox="0 0 100 100"><ellipse cx="26" cy="28" rx="10" ry="22" transform="rotate(-20 26 28)" fill="#D97706" stroke="#221D17" stroke-width="4"/><ellipse cx="74" cy="28" rx="10" ry="22" transform="rotate(20 74 28)" fill="#D97706" stroke="#221D17" stroke-width="4"/><circle cx="50" cy="58" r="30" fill="#F59E0B" stroke="#221D17" stroke-width="4"/><ellipse cx="50" cy="82" rx="22" ry="10" fill="#FEF3C7" stroke="#221D17" stroke-width="3"/><circle cx="38" cy="54" r="5" fill="#221D17"/><circle cx="39" cy="52" r="1.8" fill="#FFF"/><circle cx="62" cy="54" r="5" fill="#221D17"/><circle cx="63" cy="52" r="1.8" fill="#FFF"/><path d="M44,66 Q50,71 56,66" fill="none" stroke="#221D17" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+      mew: `<svg viewBox="0 0 100 100"><path d="M26,42 L20,18 L42,32 Z" fill="#F9A8D4" stroke="#221D17" stroke-width="4"/><path d="M74,42 L80,18 L58,32 Z" fill="#F9A8D4" stroke="#221D17" stroke-width="4"/><circle cx="50" cy="56" r="29" fill="#F9A8D4" stroke="#221D17" stroke-width="4"/><ellipse cx="38" cy="53" rx="5.5" ry="7" fill="#3B82F6" stroke="#221D17" stroke-width="2"/><circle cx="39" cy="50" r="2" fill="#FFF"/><ellipse cx="62" cy="53" rx="5.5" ry="7" fill="#3B82F6" stroke="#221D17" stroke-width="2"/><circle cx="63" cy="50" r="2" fill="#FFF"/><path d="M45,66 Q50,70 55,66" fill="none" stroke="#221D17" stroke-width="3" stroke-linecap="round"/></svg>`
+    };
+    const POKE_KEYS = ['pika', 'fire', 'water', 'grass', 'eevee', 'mew'];
+
+    // 1) 포켓몬 짝꿍 찾기
+    let memCards = [], memFlipped = [], memMoves = 0, memLock = false;
+
+    function initMemory() {
+      memCards = [...POKE_KEYS, ...POKE_KEYS].sort(() => Math.random() - 0.5).map((key, i) => ({ id: i, key, matched: false }));
+      memFlipped = [];
+      memMoves = 0;
+      memLock = false;
+      document.getElementById('memMoves').textContent = '시도 0번';
+      document.getElementById('memMsg').textContent = '카드를 뒤집어서 똑같은 포켓몬을 찾아요!';
+      renderMemory();
+    }
+
+    function renderMemory() {
+      const grid = document.getElementById('memGrid');
+      grid.innerHTML = '';
+      memCards.forEach((c, idx) => {
+        const isUp = c.matched || memFlipped.includes(idx);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mem-card' + (isUp ? ' flipped' : '') + (c.matched ? ' matched' : '');
+        btn.innerHTML = '<span class="tile-inner">' + (isUp ? POKE_SVG[c.key] : '🔴') + '</span>';
+        btn.addEventListener('click', () => {
+          if (memLock || isUp) return;
+          memFlipped.push(idx);
+          renderMemory();
+          if (memFlipped.length === 2) {
+            memMoves += 1;
+            document.getElementById('memMoves').textContent = `시도 ${memMoves}번`;
+            const [i1, i2] = memFlipped;
+            if (memCards[i1].key === memCards[i2].key) {
+              memCards[i1].matched = true;
+              memCards[i2].matched = true;
+              memFlipped = [];
+              renderMemory();
+              if (memCards.every(x => x.matched)) {
+                document.getElementById('memMsg').textContent = `우와! ${memMoves}번 만에 모두 찾았어요! 🎉`;
+                speakText('와! 짝꿍을 모두 찾았어요!');
+              }
+            } else {
+              memLock = true;
+              setTimeout(() => {
+                memFlipped = [];
+                memLock = false;
+                renderMemory();
+              }, 700);
+            }
+          }
+        });
+        grid.appendChild(btn);
+      });
+    }
+    document.getElementById('memResetBtn').addEventListener('click', initMemory);
+    initMemory();
+
+    // 2) 야생 포켓몬 잡기 (30초)
+    let catchScore = 0, catchTimeLeft = 30, catchTimer = null, catchPopTimer = null, activeHole = -1, activePoke = 'pika';
+    let catchBest = parseInt(lsGet('bj_catch_best') || '0', 10);
+    document.getElementById('catchBest').textContent = `최고 ${catchBest}점`;
+
+    function buildCatchGrid() {
+      const grid = document.getElementById('catchGrid');
+      grid.innerHTML = '';
+      for (let i = 0; i < 9; i++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'catch-hole';
+        btn.innerHTML = '<span class="tile-inner">' + (i === activeHole ? POKE_SVG[activePoke] : '🌿') + '</span>';
+        btn.addEventListener('click', () => {
+          if (!catchTimer || i !== activeHole) return;
+          catchScore += (activePoke === 'mew' ? 3 : 1);
+          document.getElementById('catchScore').textContent = String(catchScore);
+          activeHole = -1;
+          buildCatchGrid();
+        });
+        grid.appendChild(btn);
+      }
+    }
+    buildCatchGrid();
+
+    function stopCatchGame() {
+      clearInterval(catchTimer); clearInterval(catchPopTimer);
+      catchTimer = null; catchPopTimer = null; activeHole = -1;
+      buildCatchGrid();
+      if (catchScore > catchBest) {
+        catchBest = catchScore;
+        lsSet('bj_catch_best', String(catchBest));
+        document.getElementById('catchBest').textContent = `최고 ${catchBest}점`;
+      }
+      document.getElementById('catchStartBtn').textContent = `끝! (${catchScore}점) 다시 하기 🔴`;
+    }
+
+    document.getElementById('catchStartBtn').addEventListener('click', () => {
+      if (catchTimer) stopCatchGame();
+      catchScore = 0; catchTimeLeft = 30;
+      document.getElementById('catchScore').textContent = '0';
+      document.getElementById('catchTime').textContent = '30';
+      document.getElementById('catchStartBtn').textContent = '열심히 잡는 중... ⚡';
+
+      const pop = () => {
+        activeHole = Math.floor(Math.random() * 9);
+        activePoke = Math.random() < 0.15 ? 'mew' : ['pika', 'fire', 'water', 'eevee'][Math.floor(Math.random() * 4)];
+        buildCatchGrid();
+      };
+      pop();
+      catchPopTimer = setInterval(pop, 850);
+      catchTimer = setInterval(() => {
+        catchTimeLeft -= 1;
+        document.getElementById('catchTime').textContent = String(catchTimeLeft);
+        if (catchTimeLeft <= 0) stopCatchGame();
+      }, 1000);
+    });
+
+    // 3) 3x3 숫자 슬라이드 퍼즐
+    let puzzleBoard = [1, 2, 3, 4, 5, 6, 7, 8, 0];
+    let puzzleMoves = 0;
+
+    function isSolvedPuzzle() {
+      return puzzleBoard.every((v, i) => (i < 8 ? v === i + 1 : v === 0));
+    }
+
+    function initPuzzle() {
+      puzzleBoard = [1, 2, 3, 4, 5, 6, 7, 8, 0];
+      let empty = 8;
+      for (let k = 0; k < 35; k++) {
+        const r = Math.floor(empty / 3), c = empty % 3;
+        const neighbors = [];
+        if (r > 0) neighbors.push(empty - 3);
+        if (r < 2) neighbors.push(empty + 3);
+        if (c > 0) neighbors.push(empty - 1);
+        if (c < 2) neighbors.push(empty + 1);
+        const pick = neighbors[Math.floor(Math.random() * neighbors.length)];
+        [puzzleBoard[empty], puzzleBoard[pick]] = [puzzleBoard[pick], puzzleBoard[empty]];
+        empty = pick;
+      }
+      puzzleMoves = 0;
+      document.getElementById('puzzleMoves').textContent = '이동 0번';
+      document.getElementById('puzzleMsg').textContent = '빈칸 옆의 숫자를 눌러 1~8 순서대로 맞춰요!';
+      renderPuzzle();
+    }
+
+    function renderPuzzle() {
+      const grid = document.getElementById('puzzleGrid');
+      grid.innerHTML = '';
+      const empty = puzzleBoard.indexOf(0);
+      const er = Math.floor(empty / 3), ec = empty % 3;
+
+      puzzleBoard.forEach((val, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'puzzle-tile' + (val === 0 ? ' empty' : '');
+        btn.innerHTML = '<span class="tile-inner">' + (val === 0 ? '' : String(val)) + '</span>';
+        btn.addEventListener('click', () => {
+          if (val === 0) return;
+          const r = Math.floor(idx / 3), c = idx % 3;
+          if (Math.abs(r - er) + Math.abs(c - ec) === 1) {
+            [puzzleBoard[empty], puzzleBoard[idx]] = [puzzleBoard[idx], puzzleBoard[empty]];
+            puzzleMoves += 1;
+            document.getElementById('puzzleMoves').textContent = `이동 ${puzzleMoves}번`;
+            renderPuzzle();
+            if (isSolvedPuzzle()) {
+              document.getElementById('puzzleMsg').textContent = `대단해요! ${puzzleMoves}번 만에 퍼즐 완성! 🎉`;
+              speakText('퍼즐 완성! 정말 잘했어요!');
+            }
+          }
+        });
+        grid.appendChild(btn);
+      });
+    }
+    document.getElementById('puzzleResetBtn').addEventListener('click', initPuzzle);
+    initPuzzle();
+
+    // ================= 4-0. 네온 스트라이커 (내장 슈팅 게임, iOS 12 Safari 호환) =================
+    (function () {
+      var canvas = document.getElementById('neonCanvas');
+      if (!canvas || !canvas.getContext) return;
+      var ctx = canvas.getContext('2d');
+      var W = 360, H = 520;
+      var raf = window.requestAnimationFrame || window.webkitRequestAnimationFrame || function (fn) { return setTimeout(function () { fn(new Date().getTime()); }, 16); };
+      var caf = window.cancelAnimationFrame || window.webkitCancelAnimationFrame || clearTimeout;
+
+      var overlay = document.getElementById('neonOverlay');
+      var overlayTitle = document.getElementById('neonOverlayTitle');
+      var overlayDesc = document.getElementById('neonOverlayDesc');
+      var overlayBtn = document.getElementById('neonOverlayBtn');
+      var scoreEl = document.getElementById('neonScore');
+      var livesEl = document.getElementById('neonLives');
+      var bestEl = document.getElementById('neonBest');
+
+      var best = parseInt(lsGet('bj_neon_best') || '0', 10);
+      if (isNaN(best) || best < 0) best = 0;
+      bestEl.textContent = String(best);
+
+      var rafId = null;
+      var lastTime = 0;
+      var game = null; // 현재 게임 상태 (null이면 정지)
+
+      var ENEMY_COLORS = ['#FF5FD2', '#7CFF6B', '#B388FF', '#FFD166'];
+      var METEOR_COLORS = ['#B08968', '#9C7A5B', '#8D6E63'];
+
+      function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+      function rand(lo, hi) { return lo + Math.random() * (hi - lo); }
+
+      function makeStars() {
+        var arr = [];
+        for (var i = 0; i < 70; i++) {
+          arr.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            size: rand(0.6, 2.2),
+            speed: rand(14, 46),
+            phase: Math.random() * 6.28,
+            color: Math.random() < 0.3 ? '#9FF3FF' : (Math.random() < 0.5 ? '#FFB8FF' : '#FFFFFF')
+          });
+        }
+        return arr;
+      }
+
+      function newGame() {
+        return {
+          running: true,
+          over: false,
+          shipX: W / 2,
+          targetX: W / 2,
+          shipY: H - 58,
+          bullets: [],
+          enemies: [],
+          particles: [],
+          stars: makeStars(),
+          score: 0,
+          lives: 3,
+          invuln: 0,
+          flash: 0,
+          elapsed: 0,
+          fireTimer: 0,
+          spawnTimer: 0.35,
+          hitStreak: 0
+        };
+      }
+
+      function updateHud() {
+        if (!game) return;
+        scoreEl.textContent = String(game.score);
+        livesEl.textContent = String(game.lives);
+        bestEl.textContent = String(best);
+      }
+
+      function showOverlay(mode, score) {
+        if (mode === 'start') {
+          overlayTitle.textContent = '🕹️ 네온 스트라이커';
+          overlayDesc.innerHTML = '손가락으로 전투기를 좌우로 움직여요!<br />총알은 자동으로 나가요.';
+          overlayBtn.textContent = '게임 시작 🚀';
+          overlay.classList.remove('hidden');
+        } else if (mode === 'over') {
+          overlayTitle.textContent = '게임 오버! 💥';
+          overlayDesc.innerHTML = '이번 점수 <strong>' + score + '점</strong><br />최고 점수 ' + best + '점';
+          overlayBtn.textContent = '다시 시작 🔄';
+          overlay.classList.remove('hidden');
+        } else {
+          overlay.classList.add('hidden');
+        }
+      }
+
+      function stopLoop() {
+        if (rafId !== null) {
+          try { caf.call(window, rafId); } catch (e) {}
+          rafId = null;
+        }
+        lastTime = 0;
+      }
+
+      function stopNeonGame() {
+        stopLoop();
+        if (game) game.running = false;
+        game = null;
+        scoreEl.textContent = '0';
+        livesEl.textContent = '3';
+        showOverlay('start');
+      }
+
+      function spawnEnemy() {
+        var isMeteor = Math.random() < 0.3;
+        var x = rand(34, W - 34);
+        var e;
+        if (isMeteor) {
+          e = {
+            kind: 'meteor',
+            x: x,
+            baseX: x,
+            y: -30,
+            r: rand(15, 22),
+            vy: rand(105, 150),
+            sway: 0,
+            wobble: rand(0, 6.28),
+            hp: 2,
+            hit: 0,
+            score: 2,
+            color: METEOR_COLORS[Math.floor(Math.random() * METEOR_COLORS.length)]
+          };
+        } else {
+          e = {
+            kind: 'alien',
+            x: x,
+            baseX: x,
+            y: -26,
+            r: rand(15, 19),
+            vy: rand(62, 92),
+            sway: rand(18, 42),
+            wobble: rand(0, 6.28),
+            hp: 1,
+            hit: 0,
+            score: 1,
+            color: ENEMY_COLORS[Math.floor(Math.random() * ENEMY_COLORS.length)]
+          };
+        }
+        game.enemies.push(e);
+      }
+
+      function addBurst(x, y, color, count) {
+        for (var i = 0; i < count; i++) {
+          var ang = Math.random() * 6.28;
+          var sp = rand(40, 180);
+          game.particles.push({
+            x: x, y: y,
+            vx: Math.cos(ang) * sp,
+            vy: Math.sin(ang) * sp,
+            life: rand(0.25, 0.6),
+            maxLife: 0.6,
+            size: rand(1.5, 3.5),
+            color: color
+          });
+        }
+      }
+
+      function fire() {
+        var dual = game.score >= 25;
+        if (dual) {
+          game.bullets.push({ x: game.shipX - 9, y: game.shipY - 16, vy: -420 });
+          game.bullets.push({ x: game.shipX + 9, y: game.shipY - 16, vy: -420 });
+        } else {
+          game.bullets.push({ x: game.shipX, y: game.shipY - 20, vy: -420 });
+        }
+      }
+
+      function loseLife() {
+        if (game.invuln > 0) return;
+        game.lives -= 1;
+        game.invuln = 1.6;
+        game.flash = 0.35;
+        addBurst(game.shipX, game.shipY, '#FF5F7E', 22);
+        updateHud();
+        if (game.lives <= 0) {
+          gameOver();
+        }
+      }
+
+      function gameOver() {
+        game.over = true;
+        game.running = false;
+        addBurst(game.shipX, game.shipY, '#00E5FF', 30);
+        if (game.score > best) {
+          best = game.score;
+          lsSet('bj_neon_best', String(best));
+        }
+        updateHud();
+        draw();
+        stopLoop();
+        showOverlay('over', game.score);
+      }
+
+      function update(dt) {
+        var i, e, b, p;
+        game.elapsed += dt;
+        if (game.invuln > 0) game.invuln -= dt;
+        if (game.flash > 0) game.flash -= dt;
+
+        // 별빛 배경
+        for (i = 0; i < game.stars.length; i++) {
+          var s = game.stars[i];
+          s.y += s.speed * dt;
+          s.phase += dt * 3;
+          if (s.y > H + 2) { s.y = -2; s.x = Math.random() * W; }
+        }
+
+        // 전투기 좌우 이동 (손가락 위치를 부드럽게 따라감)
+        game.shipX += (game.targetX - game.shipX) * Math.min(1, dt * 14);
+        game.shipX = clamp(game.shipX, 22, W - 22);
+
+        // 자동 연사
+        game.fireTimer -= dt;
+        if (game.fireTimer <= 0) {
+          fire();
+          game.fireTimer = 0.24;
+        }
+
+        // 총알
+        for (i = game.bullets.length - 1; i >= 0; i--) {
+          b = game.bullets[i];
+          b.y += b.vy * dt;
+          if (b.y < -20) game.bullets.splice(i, 1);
+        }
+
+        // 적 생성
+        game.spawnTimer -= dt;
+        if (game.spawnTimer <= 0) {
+          spawnEnemy();
+          var pace = Math.max(0.42, 0.9 - game.elapsed * 0.01);
+          game.spawnTimer = rand(pace * 0.75, pace * 1.25);
+        }
+
+        // 적 이동
+        for (i = game.enemies.length - 1; i >= 0; i--) {
+          e = game.enemies[i];
+          e.wobble += dt * 2.4;
+          e.y += e.vy * dt;
+          if (e.kind === 'alien' && e.sway > 0) {
+            e.x = clamp(e.baseX + Math.sin(e.wobble) * e.sway, e.r + 4, W - e.r - 4);
+          }
+          if (e.hit > 0) e.hit -= dt;
+          if (e.y > H + 40) { game.enemies.splice(i, 1); continue; }
+
+          // 전투기와 충돌
+          if (game.invuln <= 0 && game.lives > 0) {
+            var dx = e.x - game.shipX;
+            var dy = e.y - game.shipY;
+            if (dx * dx + dy * dy < (e.r + 13) * (e.r + 13)) {
+              game.enemies.splice(i, 1);
+              loseLife();
+              continue;
+            }
+          }
+
+          // 총알과 충돌
+          for (var j = game.bullets.length - 1; j >= 0; j--) {
+            b = game.bullets[j];
+            var bx = b.x - e.x;
+            var by = b.y - e.y;
+            if (bx * bx + by * by < (e.r + 6) * (e.r + 6)) {
+              game.bullets.splice(j, 1);
+              e.hp -= 1;
+              e.hit = 0.12;
+              if (e.hp <= 0) {
+                addBurst(e.x, e.y, e.color, e.kind === 'meteor' ? 14 : 10);
+                game.score += e.score;
+                if (e.kind === 'meteor') game.score += 1;
+                game.enemies.splice(i, 1);
+                updateHud();
+              } else {
+                addBurst(e.x, e.y, '#FFFFFF', 4);
+              }
+              break;
+            }
+          }
+        }
+
+        // 파티클
+        for (i = game.particles.length - 1; i >= 0; i--) {
+          p = game.particles[i];
+          p.life -= dt;
+          if (p.life <= 0) { game.particles.splice(i, 1); continue; }
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vx *= 0.97;
+          p.vy *= 0.97;
+        }
+      }
+
+      function drawShip() {
+        var x = game.shipX, y = game.shipY;
+        var blink = game.invuln > 0 && Math.floor(game.invuln * 12) % 2 === 0;
+        if (blink) return;
+
+        // 네온 잔상 (동그라미 겹침, shadowBlur 미사용)
+        ctx.globalAlpha = 0.25;
+        ctx.fillStyle = '#00E5FF';
+        ctx.beginPath();
+        ctx.arc(x, y, 24, 0, 6.28);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        // 몸통
+        ctx.fillStyle = '#00E5FF';
+        ctx.beginPath();
+        ctx.moveTo(x, y - 22);
+        ctx.lineTo(x + 16, y + 14);
+        ctx.lineTo(x + 6, y + 10);
+        ctx.lineTo(x + 10, y + 20);
+        ctx.lineTo(x, y + 15);
+        ctx.lineTo(x - 10, y + 20);
+        ctx.lineTo(x - 6, y + 10);
+        ctx.lineTo(x - 16, y + 14);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // 콕핏
+        ctx.fillStyle = '#7A4DFF';
+        ctx.beginPath();
+        ctx.arc(x, y - 2, 6.5, 0, 6.28);
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // 엔진 불꽃
+        var flick = 6 + Math.sin(game.elapsed * 40) * 3;
+        ctx.fillStyle = '#FFD166';
+        ctx.beginPath();
+        ctx.moveTo(x - 6, y + 17);
+        ctx.lineTo(x, y + 17 + flick);
+        ctx.lineTo(x + 6, y + 17);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function drawAlien(e) {
+        var r = e.r;
+        // 잔상
+        ctx.globalAlpha = 0.22;
+        ctx.fillStyle = e.color;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, r + 8, 0, 6.28);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        // 더듬이
+        ctx.strokeStyle = e.color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(e.x - r * 0.5, e.y - r * 0.7);
+        ctx.lineTo(e.x - r * 0.85, e.y - r * 1.3);
+        ctx.moveTo(e.x + r * 0.5, e.y - r * 0.7);
+        ctx.lineTo(e.x + r * 0.85, e.y - r * 1.3);
+        ctx.stroke();
+
+        // 동그란 몸
+        ctx.fillStyle = e.hit > 0 ? '#FFFFFF' : e.color;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, r, 0, 6.28);
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // 눈
+        ctx.fillStyle = '#0B1020';
+        ctx.beginPath();
+        ctx.arc(e.x - r * 0.38, e.y - r * 0.12, r * 0.2, 0, 6.28);
+        ctx.arc(e.x + r * 0.38, e.y - r * 0.12, r * 0.2, 0, 6.28);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(e.x - r * 0.32, e.y - r * 0.2, r * 0.07, 0, 6.28);
+        ctx.arc(e.x + r * 0.44, e.y - r * 0.2, r * 0.07, 0, 6.28);
+        ctx.fill();
+
+        // 웃는 입
+        ctx.strokeStyle = '#0B1020';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y + r * 0.18, r * 0.32, 0.15 * 3.14, 0.85 * 3.14);
+        ctx.stroke();
+      }
+
+      function drawMeteor(e) {
+        var r = e.r;
+        ctx.globalAlpha = 0.22;
+        ctx.fillStyle = '#FF8A5B';
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, r + 7, 0, 6.28);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        ctx.fillStyle = e.hit > 0 ? '#FFFFFF' : e.color;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, r, 0, 6.28);
+        ctx.fill();
+        ctx.strokeStyle = '#FFB27A';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // 크레이터
+        ctx.fillStyle = 'rgba(60, 38, 22, 0.45)';
+        ctx.beginPath();
+        ctx.arc(e.x - r * 0.35, e.y - r * 0.2, r * 0.24, 0, 6.28);
+        ctx.arc(e.x + r * 0.32, e.y + r * 0.15, r * 0.18, 0, 6.28);
+        ctx.arc(e.x - r * 0.05, e.y + r * 0.42, r * 0.14, 0, 6.28);
+        ctx.fill();
+      }
+
+      function draw() {
+        if (!game) {
+          ctx.fillStyle = '#070B1A';
+          ctx.fillRect(0, 0, W, H);
+          return;
+        }
+        var i;
+
+        // 우주 배경 그라데이션
+        var bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, '#070B1A');
+        bg.addColorStop(0.55, '#0E1033');
+        bg.addColorStop(1, '#1A0B2E');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // 아래쪽 네온 지평선
+        ctx.strokeStyle = 'rgba(0, 229, 255, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, H - 6);
+        ctx.lineTo(W, H - 6);
+        ctx.stroke();
+
+        // 별빛
+        for (i = 0; i < game.stars.length; i++) {
+          var s = game.stars[i];
+          var tw = 0.45 + 0.55 * Math.abs(Math.sin(s.phase));
+          ctx.globalAlpha = tw;
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.size, 0, 6.28);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // 총알 (네온 빔)
+        for (i = 0; i < game.bullets.length; i++) {
+          var b = game.bullets[i];
+          ctx.globalAlpha = 0.35;
+          ctx.fillStyle = '#00E5FF';
+          ctx.fillRect(b.x - 5, b.y - 12, 10, 24);
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = '#E0FFFF';
+          ctx.fillRect(b.x - 2, b.y - 12, 4, 20);
+        }
+
+        // 적들
+        for (i = 0; i < game.enemies.length; i++) {
+          var e = game.enemies[i];
+          if (e.kind === 'meteor') drawMeteor(e);
+          else drawAlien(e);
+        }
+
+        // 파티클
+        for (i = 0; i < game.particles.length; i++) {
+          var p = game.particles[i];
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, 6.28);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // 전투기
+        if (!game.over && game.lives > 0) drawShip();
+
+        // 피격 플래시
+        if (game.flash > 0) {
+          ctx.fillStyle = 'rgba(255, 80, 120, ' + (game.flash * 0.7).toFixed(2) + ')';
+          ctx.fillRect(0, 0, W, H);
+        }
+      }
+
+      function frame(ts) {
+        if (!game || !game.running) { rafId = null; return; }
+        if (!ts) ts = new Date().getTime();
+        if (!lastTime) lastTime = ts;
+        var dt = (ts - lastTime) / 1000;
+        lastTime = ts;
+        if (dt > 0.05) dt = 0.05;
+        if (dt < 0) dt = 0;
+        update(dt);
+        draw();
+        if (game && game.running) {
+          rafId = raf.call(window, frame);
+        } else {
+          rafId = null;
+        }
+      }
+
+      function startNeonGame() {
+        stopLoop();
+        game = newGame();
+        showOverlay('none');
+        updateHud();
+        lastTime = 0;
+        rafId = raf.call(window, frame);
+      }
+
+      // 터치/마우스: 손가락이 닿은 x 위치로 전투기 좌우 이동
+      function pointerX(clientX) {
+        var r = canvas.getBoundingClientRect();
+        if (!r.width) return W / 2;
+        return clamp((clientX - r.left) * (W / r.width), 22, W - 22);
+      }
+      function onTouch(e) {
+        if (!game || !game.running) return;
+        if (e.touches && e.touches.length) {
+          e.preventDefault();
+          game.targetX = pointerX(e.touches[0].clientX);
+        }
+      }
+      function onMouseDown(e) {
+        if (!game || !game.running) return;
+        game.targetX = pointerX(e.clientX);
+      }
+      function onMouseMove(e) {
+        if (!game || !game.running) return;
+        if (e.buttons === 1 || e.which === 1) game.targetX = pointerX(e.clientX);
+      }
+
+      canvas.addEventListener('touchstart', onTouch, { passive: false });
+      canvas.addEventListener('touchmove', onTouch, { passive: false });
+      canvas.addEventListener('touchend', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
+      canvas.addEventListener('mousedown', onMouseDown);
+      canvas.addEventListener('mousemove', onMouseMove);
+      // 캔버스 바깥의 작은 터치도 막아 페이지 스크롤 방지
+      var stage = document.getElementById('neonStage');
+      if (stage) {
+        stage.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+      }
+
+      if (overlayBtn) {
+        overlayBtn.addEventListener('click', function () { startNeonGame(); });
+      }
+
+      // 페이지가 백그라운드로 가면 루프를 멈춰 배터리 절약 (돌아오면 시작 화면)
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) stopNeonGame();
+      });
+      window.addEventListener('pagehide', function () { stopNeonGame(); });
+
+      // 패널 바깥(예: 다른 탭으로 이동)에서도 게임 루프를 멈출 수 있도록 전역에 등록
+      window.__bjStopNeon = stopNeonGame;
+      window.__bjStartNeon = startNeonGame;
+
+      showOverlay('start');
+      updateHud();
+    })();
+
+  </script>
+</body>
+</html>
