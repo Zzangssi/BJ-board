@@ -531,6 +531,9 @@ html, body {
 
 
     /* ===== 한글: 구몬한글 흐름 단계 선택 + 글자 합치기 게임 + 낱말 퀴즈 ===== */
+    /* 자모 고르기 그리드: 어느 화면에서도 5열 고정 (자음 5×3 · 모음 5×2) */
+    .tile-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .jamo-tile { min-width: 0; }
     .hangul-levels { display: grid; grid-template-columns: repeat(3, 1fr); grid-gap: 6px; gap: 6px; min-width: 0; }
     .level-btn {
       min-height: 48px; border: 2px solid var(--border); border-bottom-width: 4px; border-radius: 14px;
@@ -545,8 +548,9 @@ html, body {
 
     .blocks-stage { padding: 14px; }
     .blocks-goal { display: flex; align-items: center; justify-content: center; width: 100%; }
-    .blocks-goal > * + * { margin-left: 10px; }
-    .blocks-goal-pic { width: 52px; height: 52px; flex-shrink: 0; border-radius: 16px; background: var(--surface); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 30px; line-height: 1; }
+    .blocks-goal > * + * { margin-left: 14px; }
+    /* 목표 그림 이모지: 6세가 한눈에 알아보도록 크게 (72px 상자 / 46px 글자) */
+    .blocks-goal-pic { width: 72px; height: 72px; flex-shrink: 0; border-radius: 20px; background: var(--surface); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 46px; line-height: 1; padding: 0; overflow: visible; }
     .blocks-goal-text { text-align: left; }
     .blocks-goal-title { font-family: 'Jua', sans-serif; font-size: 19px; line-height: 1.2; color: var(--text); }
     .blocks-goal-hint { font-family: 'Jua', sans-serif; font-size: 14px; line-height: 1.3; color: var(--yellow); margin-top: 3px; }
@@ -714,13 +718,13 @@ html, body {
 
       /* 한글: 글자 합치기 게임 */
       .picker-columns { grid-template-columns: 1fr 1fr; grid-gap: 8px; gap: 8px; }
-      .tile-grid { grid-template-columns: repeat(5, 1fr); grid-gap: 6px; gap: 6px; }
-      .jamo-tile { min-height: 44px; border-radius: 13px; font-size: 23px; }
+      .tile-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-gap: 6px; gap: 6px; }
+      .jamo-tile { min-height: 44px; border-radius: 13px; font-size: 23px; min-width: 0; }
       .jamo-tile.final-tile { font-size: 20px; }
       .stage-box { padding: 10px 12px; }
       .stage-box > * + * { margin-top: 6px; }
       .blocks-stage { padding: 8px 12px; }
-      .blocks-goal-pic { width: 44px; height: 44px; font-size: 26px; border-radius: 14px; }
+      .blocks-goal-pic { width: 88px; height: 88px; font-size: 56px; border-radius: 22px; }
       .blocks-goal-title { font-size: 18px; }
       .blocks-goal-hint { font-size: 13px; }
       .blocks-feedback { font-size: 15px; min-height: 18px; }
@@ -792,7 +796,11 @@ html, body {
 
     @media (orientation: portrait) and (min-width: 600px) {
       .home-grid { grid-template-columns: repeat(2, 1fr); }
-      .picker-columns.has-final .tile-grid { grid-template-columns: repeat(7, 1fr); }
+      /* 세로(아이패드 프로 스크린샷과 같은 모양): 자음 고르기 · 모음 고르기 카드를 한 줄씩 쌓아 크게, 각각 5열 고정 (자음 5×3 · 모음 5×2) */
+      .picker-columns { grid-template-columns: 1fr; }
+      .picker-columns:not(.has-final) .jamo-tile { min-height: 50px; font-size: 26px; }
+      .picker-columns.has-final { grid-template-columns: 1fr 1fr; }
+      .picker-columns.has-final .tile-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
       .picker-columns.has-final .jamo-tile { min-height: 40px; font-size: 21px; }
       #finalPicker { grid-column: 1 / -1; }
       .canvas-wrap { max-width: 360px; }
@@ -854,14 +862,14 @@ html, body {
       /* 한글 글자 합치기 */
       .picker-columns { grid-template-columns: 1fr 1fr; grid-gap: 8px; gap: 8px; }
       .picker-columns .card { padding: 8px 12px; }
-      .picker-columns .tile-grid { grid-template-columns: repeat(7, 1fr); }
+      .picker-columns .tile-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
       .picker-columns.has-final { grid-template-columns: repeat(3, 1fr); }
-      .picker-columns.has-final .tile-grid { grid-template-columns: repeat(5, 1fr); }
-      .jamo-tile { min-height: 36px; font-size: 21px; border-radius: 12px; }
+      .picker-columns.has-final .tile-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .jamo-tile { min-height: 36px; font-size: 21px; border-radius: 12px; min-width: 0; }
       .picker-columns.has-final .jamo-tile { min-height: 34px; font-size: 20px; }
       .stage-box { padding: 6px 12px; }
       .stage-box > * + * { margin-top: 3px; }
-      .blocks-goal-pic { width: 36px; height: 36px; font-size: 20px; }
+      .blocks-goal-pic { width: 84px; height: 84px; font-size: 52px; border-radius: 20px; }
       .blocks-goal-title { font-size: 16px; }
       .blocks-goal-hint { font-size: 12px; }
       .blocks-feedback { font-size: 13px; min-height: 16px; }
@@ -1019,6 +1027,60 @@ html, body {
     .quiz-feedback.reveal, .blocks-feedback.reveal { color: #FDBA74; }
 
 
+
+    /* ===== 비차단 토스트 배너: 단계 클리어 축하 · 출석 인사 ===== */
+    .bj-toast {
+      position: fixed;
+      left: 0;
+      right: 0;
+      margin: 0 auto;
+      top: 10px;
+      top: calc(10px + env(safe-area-inset-top, 0px));
+      z-index: 9999;
+      width: calc(100vw - 28px);
+      max-width: 560px;
+      padding: 12px 20px;
+      border-radius: 18px;
+      border: 2px solid #86EFAC;
+      border-bottom-width: 4px;
+      background: #14532D;
+      color: #FFFFFF;
+      font-family: 'Jua', sans-serif;
+      font-size: 18px;
+      line-height: 1.35;
+      text-align: center;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      -webkit-transform: translateY(-16px);
+      transform: translateY(-16px);
+      -webkit-transition: opacity 0.22s ease, -webkit-transform 0.22s ease;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      box-sizing: border-box;
+    }
+    .bj-toast.show {
+      opacity: 1;
+      visibility: visible;
+      -webkit-transform: translateY(0);
+      transform: translateY(0);
+    }
+    .bj-toast.levelup { border-color: #FDE047; background: #1E3A34; color: #FEF9C3; }
+    .bj-toast.hello { border-color: #93C5FD; background: #1E3A8A; color: #FFFFFF; }
+
+    /* 출석체크 인사말 (버튼 아래 인라인) */
+    .attend-greeting {
+      display: none;
+      font-family: 'Jua', sans-serif;
+      font-size: 17px;
+      line-height: 1.3;
+      color: #86EFAC;
+      text-align: center;
+    }
+    .attend-greeting.show { display: block; animation: attendGreetPop 0.32s ease; }
+    @keyframes attendGreetPop { 0% { transform: scale(0.86); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+
+
     /* ===== 상단 알약 버튼(날짜 · 몬스터볼) + 출석 달력 · 몬스터볼 스티커판 모달 ===== */
     .pill-btn { color: var(--text); -webkit-appearance: none; appearance: none; }
     .pill-btn:active { transform: translateY(1px); filter: brightness(1.12); }
@@ -1112,6 +1174,7 @@ html, body {
           </div>
           <div class="attend-week" id="attendWeek"></div>
           <button class="attend-btn" id="attendBtn" type="button">오늘 출석 도장 찍기! ✅</button>
+          <div class="attend-greeting" id="attendGreeting" aria-live="polite"></div>
         </div>
 
         <div class="sched-card">
@@ -1516,6 +1579,9 @@ html, body {
     </footer>
   </div>
 
+  <!-- 단계 클리어 축하 · 출석 인사말 토스트 배너 -->
+  <div class="bj-toast" id="bjToast" role="status" aria-live="polite"></div>
+
   <!-- 상단 날짜 알약 → 출석 달력 모달 -->
   <div class="modal-backdrop" id="calModal">
     <div class="modal-card cal-card">
@@ -1713,7 +1779,7 @@ html, body {
       const isTodayDone = attendDates.includes(todayKey);
       btn.textContent = isTodayDone ? '오늘 출석 완료! ✅' : '오늘 출석 도장 찍기! ✅';
       btn.classList.toggle('checked', isTodayDone);
-      btn.disabled = isTodayDone;
+      btn.disabled = false; /* 출석 완료 후에도 누르면 인사말이 다시 나오도록 항상 누를 수 있게 둔다 */
     }
 
     document.getElementById('attendBtn').addEventListener('click', () => {
@@ -2206,7 +2272,13 @@ html, body {
 
     function advanceBlockWord() {
       cancelBlockAutoTimer(false);
-      blockIdx = (blockIdx + 1) % hangulLevelItems().length;
+      // 이 단계의 마지막 글자였으면 다음 단계(3단계 뒤에는 다시 1단계) 첫 글자로 넘어간다
+      if (blockIdx + 1 >= hangulLevelItems().length) {
+        autoAdvanceHangulLevel();
+        speakTargetWord();
+        return;
+      }
+      blockIdx = blockIdx + 1;
       blockStep = 0; blockSolved = false; blockWrong = false;
       blockRevealed = false; blockWrongCount = 0;
       blockCho = []; blockJung = []; blockJong = [];
@@ -2336,10 +2408,17 @@ html, body {
       if (!quizAutoTimer) { return; }
       clearTimeout(quizAutoTimer);
       quizAutoTimer = null;
-      if (runIfPending) {
-        quizIdx = (quizIdx + 1) % quizPool().length;
-        loadQuiz();
+      if (runIfPending) { advanceHangulQuiz(); }
+    }
+
+    // 낱말 퀴즈: 이 단계의 마지막 낱말이었으면 다음 단계(3단계 뒤에는 다시 1단계) 첫 낱말로
+    function advanceHangulQuiz() {
+      if (quizIdx + 1 >= quizPool().length) {
+        autoAdvanceHangulLevel();
+        return;
       }
+      quizIdx = quizIdx + 1;
+      loadQuiz();
     }
     let quizSolvedByLevel = [{}, {}, {}];
     try {
@@ -2469,8 +2548,7 @@ html, body {
               speakText(item.word);
               quizAutoTimer = setTimeout(function () {
                 quizAutoTimer = null;
-                quizIdx = (quizIdx + 1) % quizPool().length;
-                loadQuiz();
+                advanceHangulQuiz();
               }, 1500);
             } else {
               fb.textContent = '한 번 더 생각해 봐! (기회 1번 남음)';
@@ -2485,8 +2563,7 @@ html, body {
 
     document.getElementById('quizNextBtn').addEventListener('click', function () {
       cancelQuizAutoTimer(false);
-      quizIdx = (quizIdx + 1) % quizPool().length;
-      loadQuiz();
+      advanceHangulQuiz();
     });
     document.getElementById('quizSpeakBtn').addEventListener('click', function () {
       const pool = quizPool();
@@ -2494,6 +2571,22 @@ html, body {
     });
 
     // ===== 단계 전환 (1단계 → 2단계 → 3단계) =====
+    function showHangulLevelClearToast(fromLv, toLv) {
+      if (toLv === 0) {
+        showBjToast('🎉 1~3단계 모두 클리어! 다시 1단계부터 해 봐요!', { kind: 'levelup', duration: 3200 });
+      } else {
+        const lv = HANGUL_LEVELS[toLv];
+        showBjToast('🎉 ' + HANGUL_LEVELS[fromLv].badge + " 클리어! " + lv.badge + " '" + lv.name + "' 시작!", { kind: 'levelup', duration: 3200 });
+      }
+    }
+    // 단계의 마지막 문제를 넘기면 다음 단계 첫 문제로 올라간다 (3단계 다음은 다시 1단계)
+    function autoAdvanceHangulLevel() {
+      const fromLv = hLevel;
+      const toLv = (fromLv + 1) % HANGUL_LEVELS.length;
+      setHangulLevel(toLv);
+      showHangulLevelClearToast(fromLv, toLv);
+      return toLv;
+    }
     function setHangulLevel(lv) {
       cancelBlockAutoTimer(false);
       cancelQuizAutoTimer(false);
@@ -2935,10 +3028,17 @@ html, body {
       if (!engAutoTimer) { return; }
       clearTimeout(engAutoTimer);
       engAutoTimer = null;
-      if (runIfPending) {
-        engQuizIdx = (engQuizIdx + 1) % engItems().length;
-        loadEngQuiz();
+      if (runIfPending) { advanceEngQuiz(); }
+    }
+
+    // 소리 맞추기: 이 단계의 마지막 문제였으면 다음 단계(3단계 뒤에는 다시 1단계) 첫 문제로
+    function advanceEngQuiz() {
+      if (engQuizIdx + 1 >= engItems().length) {
+        autoAdvanceEngLevel();
+        return;
       }
+      engQuizIdx = engQuizIdx + 1;
+      loadEngQuiz();
     }
     let engQuizSolvedByLevel = [{}, {}, {}];
     try {
@@ -2998,8 +3098,7 @@ html, body {
         if (speakFn) { speakFn(); }
         engAutoTimer = setTimeout(function () {
           engAutoTimer = null;
-          engQuizIdx = (engQuizIdx + 1) % engItems().length;
-          loadEngQuiz();
+          advanceEngQuiz();
         }, 1500);
       } else {
         fb.textContent = '한 번 더 생각해 봐! (기회 1번 남음)';
@@ -3109,8 +3208,7 @@ html, body {
     });
     document.getElementById('engNextBtn').addEventListener('click', function () {
       cancelEngAutoTimer(false);
-      engQuizIdx = (engQuizIdx + 1) % engItems().length;
-      loadEngQuiz();
+      advanceEngQuiz();
     });
 
     // ---- 📖 파닉스 카드 ----
@@ -3157,11 +3255,24 @@ html, body {
       else { speakText(it.w, 'en-US'); }
     });
     document.getElementById('engPrevBtn').addEventListener('click', function () {
-      engCardIdx = (engCardIdx - 1 + engItems().length) % engItems().length;
+      // 단계 첫 카드에서 이전을 누르면 이전 단계(1단계 앞은 3단계) 마지막 카드로
+      if (engCardIdx <= 0) {
+        const toLv = (eLevel - 1 + ENG_LEVELS.length) % ENG_LEVELS.length;
+        setEngLevel(toLv);
+        engCardIdx = engItems().length - 1;
+        renderEngCard();
+        return;
+      }
+      engCardIdx -= 1;
       renderEngCard();
     });
     document.getElementById('engNextCardBtn').addEventListener('click', function () {
-      engCardIdx = (engCardIdx + 1) % engItems().length;
+      // 단계 마지막 카드에서 다음을 누르면 다음 단계(3단계 뒤에는 다시 1단계) 첫 카드로
+      if (engCardIdx + 1 >= engItems().length) {
+        autoAdvanceEngLevel();
+        return;
+      }
+      engCardIdx += 1;
       renderEngCard();
     });
 
@@ -3174,6 +3285,22 @@ html, body {
         if (target) { target.classList.add('active'); }
       });
     });
+    function showEngLevelClearToast(fromLv, toLv) {
+      if (toLv === 0) {
+        showBjToast('🎉 1~3단계 모두 클리어! 다시 1단계부터 해 봐요!', { kind: 'levelup', duration: 3200 });
+      } else {
+        const lv = ENG_LEVELS[toLv];
+        showBjToast('🎉 ' + ENG_LEVELS[fromLv].badge + " 클리어! " + lv.badge + " '" + lv.name + "' 시작!", { kind: 'levelup', duration: 3200 });
+      }
+    }
+    // 단계의 마지막 문제를 넘기면 다음 단계 첫 문제로 올라간다 (3단계 다음은 다시 1단계)
+    function autoAdvanceEngLevel() {
+      const fromLv = eLevel;
+      const toLv = (fromLv + 1) % ENG_LEVELS.length;
+      setEngLevel(toLv);
+      showEngLevelClearToast(fromLv, toLv);
+      return toLv;
+    }
     function setEngLevel(lv) {
       cancelEngAutoTimer(false);
       eLevel = lv;
@@ -4190,6 +4317,37 @@ html, body {
       document.getElementById('stickerModal').classList.remove('open');
       openGiftModal(false);
     });
+
+    // ===== 비차단 토스트 배너 (단계 클리어 축하 · 출석 인사) =====
+    let bjToastTimer = null;
+    function showBjToast(msg, opts) {
+      const el = document.getElementById('bjToast');
+      if (!el) { return; }
+      if (bjToastTimer) { clearTimeout(bjToastTimer); bjToastTimer = null; }
+      el.textContent = msg;
+      el.className = 'bj-toast' + (opts && opts.kind ? ' ' + opts.kind : '');
+      void el.offsetWidth;
+      el.classList.add('show');
+      bjToastTimer = setTimeout(function () {
+        bjToastTimer = null;
+        el.classList.remove('show');
+      }, (opts && opts.duration) || 2600);
+    }
+
+    // ===== 출석체크 인사말: 출석 버튼을 누를 때마다 '안녕 오늘도 화이팅!' =====
+    function showAttendGreeting() {
+      const text = '안녕 오늘도 화이팅! 💪';
+      const g = document.getElementById('attendGreeting');
+      if (g) {
+        g.textContent = text;
+        g.classList.remove('show');
+        void g.offsetWidth;
+        g.classList.add('show');
+      }
+      showBjToast(text, { kind: 'hello', duration: 2600 });
+      speakText('안녕! 오늘도 화이팅!');
+    }
+    document.getElementById('attendBtn').addEventListener('click', showAttendGreeting);
   </script>
 </body>
 </html>
